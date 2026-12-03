@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        {{> head}}
+    </head>
+    <body>
+        <div class="app-wrapper">
+            <!-- Navigation Header -->
+            <header class="nav-header">
+                <a href="/" class="brand-link">
+                    <div class="brand-logo-icon">🐬</div>
+                    <div class="brand-title">DolpBrain <span>Chess</span></div>
+                </a>
+                <div class="nav-actions">
+                    <span class="badge badge-sky">Sky Blue & White</span>
+                    <span class="badge badge-live">
+                        <span class="pulse-dot"></span>
+                        Live Multiplayer
+                    </span>
+                </div>
+            </header>
+
+            <!-- Main Content Container -->
+            <main class="home-container">
+                <div class="home-hero">
+                    <div class="hero-pill">
+                        <span class="badge badge-white">♟️ Instant 1v1 Arena</span>
+                    </div>
+                    <h1 class="hero-title">Play Chess in <span>Sky Blue</span></h1>
+                    <p class="hero-subtitle">
+                        Fast, playful, zero-friction multiplayer chess. Enter your handle, share a room code, and challenge anyone in seconds.
+                    </p>
+                </div>
+
+                <!-- Play Card -->
+                <div class="play-card">
+                    <!-- Username Input -->
+                    <div class="form-group">
+                        <div class="form-label">
+                            <div class="form-label-left">
+                                <span>👤</span>
+                                <span>Your Nickname</span>
+                            </div>
+                            <span class="badge badge-sky" id="nameBadge">Player</span>
+                        </div>
+                        <div class="input-wrapper">
+                            <input 
+                                type="text" 
+                                id="usernameInput" 
+                                class="text-input" 
+                                maxlength="32" 
+                                placeholder="Guest" 
+                                autocomplete="nickname"
+                            />
+                            <button type="button" class="input-action-btn" id="randomNameBtn" title="Generate a fun playful nickname">
+                                🎲 Random
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Room Code Input -->
+                    <div class="form-group">
+                        <div class="form-label">
+                            <div class="form-label-left">
+                                <span>🔑</span>
+                                <span>Game Room Code</span>
+                            </div>
+                            <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Share with opponent</span>
+                        </div>
+                        <div class="input-wrapper">
+                            <input 
+                                type="text" 
+                                id="codeInput" 
+                                class="text-input" 
+                                placeholder="e.g. sky-blitz-7" 
+                                autocomplete="off"
+                            />
+                            <button type="button" class="input-action-btn" id="randomCodeBtn" title="Generate a random room code">
+                                🎲 Generate
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="button-grid">
+                        <button id="createGame" class="btn btn-primary" title="Create room and play with White pieces">
+                            <span>♔</span> Create Game (White)
+                        </button>
+                        <button id="joinGame" class="btn btn-secondary" title="Join existing room and play with Black pieces">
+                            <span>♚</span> Join Game (Black)
+                        </button>
+                    </div>
+
+                    <!-- Error Alert -->
+                    <div id="errorMessage" class="error-banner"></div>
+                </div>
+
+                <!-- Features Highlight Strip -->
+                <div class="features-strip">
+                    <div class="feature-pill-card">
+                        <div class="feature-icon">✨</div>
+                        <div class="feature-title">Clean & Playful</div>
+                        <div class="feature-desc">Sky blue & white styling with tactile 3D feedback.</div>
+                    </div>
+                    <div class="feature-pill-card">
+                        <div class="feature-icon">⚡</div>
+                        <div class="feature-title">Instant Setup</div>
+                        <div class="feature-desc">Zero accounts or setup. Create a code and share the link.</div>
+                    </div>
+                    <div class="feature-pill-card">
+                        <div class="feature-icon">🐬</div>
+                        <div class="feature-title">FIDE Standard</div>
+                        <div class="feature-desc">Official chess move rules, checkmates & draw checks.</div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="app-footer">
+                DolpBrain Chess &bull; Real-time Playful Chess &bull; Sky Blue & White Theme
+            </footer>
+        </div>
+
+        <script src="/public/js/app/home.js"></script>
+    </body>
+</html>

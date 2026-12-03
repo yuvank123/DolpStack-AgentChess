@@ -1,0 +1,1012 @@
+/* ==========================================================================
+   DolpBrain Chess - Sky Blue & White Playful Design System
+   ========================================================================== */
+
+:root {
+  --sky-50: #f0f9ff;
+  --sky-100: #e0f2fe;
+  --sky-200: #bae6fd;
+  --sky-300: #7dd3fc;
+  --sky-400: #38bdf8;
+  --sky-500: #0ea5e9;
+  --sky-600: #0284c7;
+  --sky-700: #0369a1;
+  --sky-800: #075985;
+  --sky-900: #0c4a6e;
+
+  --pure-white: #ffffff;
+  --card-bg: #ffffff;
+  --card-sky: #f8fbfe;
+
+  --text-dark: #0f172a;
+  --text-body: #334155;
+  --text-muted: #64748b;
+  --text-sky: #0284c7;
+
+  --border-light: #e0f2fe;
+  --border-medium: #bae6fd;
+  --border-strong: #38bdf8;
+
+  --shadow-sm: 0 2px 6px rgba(14, 165, 233, 0.08);
+  --shadow-md: 0 10px 24px -6px rgba(14, 165, 233, 0.14), 0 4px 10px -3px rgba(14, 165, 233, 0.07);
+  --shadow-lg: 0 20px 36px -10px rgba(14, 165, 233, 0.18), 0 8px 16px -6px rgba(14, 165, 233, 0.1);
+  --shadow-tactile: 0 4px 0 #0284c7;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 9999px;
+
+  --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 45%, #f8fbfe 80%, #ffffff 100%);
+  color: var(--text-dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Playful background subtle bubble/cloud effects */
+body::before {
+  content: '';
+  position: fixed;
+  top: -120px;
+  right: -100px;
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(224, 242, 254, 0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -150px;
+  left: -120px;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.14) 0%, rgba(240, 249, 255, 0) 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ==========================================================================
+   Typography & Playful Badges
+   ========================================================================== */
+
+h1, h2, h3, h4 {
+  color: var(--text-dark);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 0.825rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.badge-sky {
+  background: var(--sky-100);
+  color: var(--sky-700);
+  border: 1px solid var(--sky-200);
+}
+
+.badge-white {
+  background: var(--pure-white);
+  color: var(--sky-600);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+}
+
+.badge-live {
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+}
+
+.badge-live .pulse-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #10b981;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: pulse-ring 1.8s infinite;
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* ==========================================================================
+   App Layout & Header
+   ========================================================================== */
+
+.app-wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 28px;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--text-dark);
+}
+
+.brand-logo-icon {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, var(--sky-400) 0%, var(--sky-600) 100%);
+  color: white;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.brand-link:hover .brand-logo-icon {
+  transform: rotate(-6deg) scale(1.08);
+}
+
+.brand-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.brand-title span {
+  color: var(--sky-500);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   Buttons (Playful, Tactile, Sky Blue & White)
+   ========================================================================== */
+
+.btn {
+  font-family: var(--font-family);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 24px;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-decoration: none;
+  border: none;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* Primary Sky Button */
+.btn-primary {
+  background: var(--sky-500);
+  color: var(--pure-white);
+  box-shadow: 0 4px 0 var(--sky-700), 0 8px 16px rgba(14, 165, 233, 0.25);
+}
+
+.btn-primary:hover {
+  background: var(--sky-400);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--sky-700), 0 12px 20px rgba(14, 165, 233, 0.3);
+}
+
+.btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--sky-700), 0 4px 8px rgba(14, 165, 233, 0.2);
+}
+
+/* Secondary White Button with Sky Border */
+.btn-secondary {
+  background: var(--pure-white);
+  color: var(--sky-600);
+  border: 2px solid var(--sky-200);
+  box-shadow: 0 4px 0 var(--sky-200), 0 6px 14px rgba(14, 165, 233, 0.08);
+}
+
+.btn-secondary:hover {
+  border-color: var(--sky-300);
+  color: var(--sky-700);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--sky-300), 0 10px 18px rgba(14, 165, 233, 0.12);
+}
+
+.btn-secondary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--sky-200);
+}
+
+/* Pill Soft Button */
+.btn-soft {
+  background: var(--sky-100);
+  color: var(--sky-700);
+  border: 1px solid var(--sky-200);
+  padding: 8px 16px;
+  font-size: 0.875rem;
+  border-radius: var(--radius-full);
+}
+
+.btn-soft:hover {
+  background: var(--sky-200);
+  color: var(--sky-800);
+  transform: translateY(-1px);
+}
+
+.btn-icon {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--pure-white);
+  border: 2px solid var(--border-medium);
+  color: var(--sky-600);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.btn-icon:hover {
+  background: var(--sky-50);
+  border-color: var(--sky-400);
+  transform: scale(1.05);
+}
+
+/* ==========================================================================
+   Home Page Styling
+   ========================================================================== */
+
+.home-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 620px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.home-hero {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.hero-pill {
+  margin-bottom: 14px;
+}
+
+.hero-title {
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+}
+
+.hero-title span {
+  background: linear-gradient(135deg, var(--sky-500) 0%, var(--sky-700) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+  font-size: 1.125rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.play-card {
+  width: 100%;
+  background: var(--pure-white);
+  border: 2px solid var(--border-medium);
+  border-radius: var(--radius-lg);
+  padding: 36px 32px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+.play-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--sky-300), var(--sky-500), var(--sky-400));
+}
+
+.form-group {
+  margin-bottom: 24px;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.925rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.form-label-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.text-input {
+  width: 100%;
+  padding: 14px 18px;
+  font-family: var(--font-family);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  background: var(--sky-50);
+  border: 2px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.text-input:focus {
+  background: var(--pure-white);
+  border-color: var(--sky-500);
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+}
+
+.text-input::placeholder {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.input-action-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--pure-white);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sky-600);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.input-action-btn:hover {
+  background: var(--sky-100);
+  border-color: var(--sky-400);
+}
+
+.button-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.button-grid .btn {
+  width: 100%;
+  padding: 16px 20px;
+  font-size: 1.05rem;
+}
+
+.error-banner {
+  margin-top: 20px;
+  padding: 12px 18px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  border-radius: var(--radius-md);
+  font-size: 0.925rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: shake 0.4s ease-in-out;
+}
+
+.error-banner:empty {
+  display: none;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* Feature Cards Strip */
+.features-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  width: 100%;
+  margin-top: 32px;
+}
+
+.feature-pill-card {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.feature-pill-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--sky-400);
+  background: var(--pure-white);
+}
+
+.feature-icon {
+  font-size: 26px;
+  margin-bottom: 6px;
+}
+
+.feature-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+.feature-desc {
+  font-size: 0.775rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   Game Page Arena & Chessboard
+   ========================================================================== */
+
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 32px;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .game-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+.board-arena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.player-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 640px;
+  padding: 10px 18px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 12px;
+  transition: all 0.2s ease;
+}
+
+.player-strip.active-turn {
+  background: var(--sky-50);
+  border-color: var(--sky-400);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+}
+
+.player-strip.player-bottom {
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+.player-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.player-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.player-avatar.avatar-white {
+  background: var(--pure-white);
+  color: var(--sky-700);
+  border: 2px solid var(--border-medium);
+}
+
+.player-avatar.avatar-black {
+  background: var(--sky-700);
+  color: var(--pure-white);
+  border: 2px solid var(--sky-800);
+}
+
+.player-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.player-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.player-role {
+  font-size: 0.775rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Chessboard Responsive Container */
+.board-container-wrapper {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+#myBoard {
+  width: 100% !important;
+  max-width: 640px;
+  aspect-ratio: 1;
+}
+
+/* Chessboard Overrides for Sky Blue & White Theme */
+.board-b72b1 {
+  border: 6px solid var(--pure-white) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 20px 45px -12px rgba(14, 165, 233, 0.28), 0 0 0 2px var(--sky-200) !important;
+  overflow: hidden !important;
+  background: var(--pure-white) !important;
+}
+
+/* Light Squares: Pure White */
+.white-1e1d7 {
+  background-color: var(--pure-white) !important;
+  color: var(--sky-600) !important;
+}
+
+/* Dark Squares: Playful Sky Blue */
+.black-3c85d {
+  background-color: var(--sky-400) !important;
+  color: var(--pure-white) !important;
+}
+
+/* Coordinate notations (files & ranks) */
+.notation-322f9 {
+  font-family: var(--font-family) !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+.white-1e1d7 .notation-322f9 {
+  color: var(--sky-600) !important;
+  opacity: 0.85;
+}
+
+.black-3c85d .notation-322f9 {
+  color: var(--pure-white) !important;
+  opacity: 0.95;
+}
+
+/* Square highlights on move & drag */
+.highlight1-32417, .highlight2-9c5d2 {
+  box-shadow: inset 0 0 0 3px var(--sky-600), inset 0 0 10px rgba(14, 165, 233, 0.4) !important;
+  background-color: rgba(186, 230, 253, 0.65) !important;
+}
+
+/* Move Indicator on Last Move */
+.last-move-source {
+  background-color: rgba(186, 230, 253, 0.5) !important;
+}
+
+.last-move-target {
+  background-color: rgba(125, 211, 252, 0.65) !important;
+}
+
+/* ==========================================================================
+   Game Sidebar / Control Dashboard
+   ========================================================================== */
+
+.game-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sidebar-card {
+  background: var(--pure-white);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-md);
+}
+
+/* Status Banner */
+.status-card {
+  border-top: 5px solid var(--sky-500);
+}
+
+.status-header {
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#status {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  line-height: 1.35;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+}
+
+/* Share Card */
+.share-box {
+  background: var(--sky-50);
+  border: 1px dashed var(--sky-300);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-top: 14px;
+}
+
+.share-box-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sky-800);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.share-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.share-link-input {
+  flex: 1;
+  background: var(--pure-white);
+  border: 1px solid var(--sky-200);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--text-body);
+  outline: none;
+}
+
+/* Move History & PGN */
+.moves-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.moves-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.moves-header h3 {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.moves-list {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: var(--sky-50);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.move-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 1fr;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.move-row:nth-child(even) {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.move-number {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.move-cell {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 0.9rem;
+}
+
+.move-cell.white-move {
+  color: var(--text-dark);
+}
+
+.move-cell.black-move {
+  color: var(--sky-700);
+}
+
+/* Raw PGN view (hidden visually or collapsed) */
+#pgn {
+  font-family: monospace;
+  font-size: 0.775rem;
+  color: var(--text-muted);
+  word-break: break-all;
+  max-height: 80px;
+  overflow-y: auto;
+  background: var(--pure-white);
+  padding: 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-light);
+  margin-top: 10px;
+  display: none; /* Can be toggled if requested, or kept for tests */
+}
+
+/* Quick Action Buttons in sidebar */
+.sidebar-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.sidebar-actions .btn {
+  flex: 1;
+  padding: 10px 14px;
+  font-size: 0.875rem;
+}
+
+/* ==========================================================================
+   Modals & Toasts
+   ========================================================================== */
+
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--text-dark);
+  color: var(--pure-white);
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+  animation: toast-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Game Over Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-dialog {
+  background: var(--pure-white);
+  border: 2px solid var(--sky-200);
+  border-radius: var(--radius-lg);
+  padding: 36px 32px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  transform: scale(0.92);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-overlay.open .modal-dialog {
+  transform: scale(1);
+}
+
+.modal-badge-icon {
+  font-size: 52px;
+  margin-bottom: 12px;
+  animation: bounce 1s infinite alternate;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+
+.modal-title {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+
+.modal-description {
+  font-size: 1.05rem;
+  color: var(--text-body);
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.modal-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-buttons .btn {
+  width: 100%;
+}
+
+/* Confetti Canvas */
+#confettiCanvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 998;
+}
+
+/* Footer */
+.app-footer {
+  margin-top: auto;
+  padding: 24px 0 8px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.app-footer a {
+  color: var(--sky-600);
+  text-decoration: none;
+}
+
+.app-footer a:hover {
+  text-decoration: underline;
+}
+

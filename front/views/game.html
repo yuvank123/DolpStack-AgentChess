@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        {{> head}}
+    </head>
+    <body data-color="{{color}}">
+        <canvas id="confettiCanvas"></canvas>
+
+        <div class="app-wrapper">
+            <!-- Navigation Header -->
+            <header class="nav-header">
+                <a href="/" class="brand-link" title="Return to lobby">
+                    <div class="brand-logo-icon">🐬</div>
+                    <div class="brand-title">DolpBrain <span>Chess</span></div>
+                </a>
+
+                <div class="nav-actions">
+                    <!-- Room Code Badge & Quick Copy -->
+                    <button type="button" class="btn btn-soft" id="copyRoomBtn" title="Copy room invite link">
+                        <span>🔗</span>
+                        <span id="roomCodeDisplay">Room Code</span>
+                    </button>
+
+                    <!-- Perspective Badge -->
+                    <span class="badge badge-sky" id="perspectiveBadge">
+                        Loading...
+                    </span>
+
+                    <!-- Sound FX Toggle -->
+                    <button type="button" class="btn-icon" id="soundToggleBtn" title="Toggle Sound FX">
+                        🔊
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Game Arena -->
+            <main class="game-layout">
+                <!-- Left: Board Arena -->
+                <div class="board-arena">
+                    <!-- Opponent Bar -->
+                    <div class="player-strip" id="opponentStrip">
+                        <div class="player-info">
+                            <div class="player-avatar" id="opponentAvatar">
+                                ♚
+                            </div>
+                            <div class="player-meta">
+                                <span class="player-name" id="opponentNameDisplay">Opponent</span>
+                                <span class="player-role" id="opponentRoleDisplay">Opponent Pieces</span>
+                            </div>
+                        </div>
+                        <span class="badge badge-sky" id="opponentStatusBadge">
+                            <span class="pulse-dot"></span>
+                            Waiting...
+                        </span>
+                    </div>
+
+                    <!-- Chessboard Container -->
+                    <div class="board-container-wrapper">
+                        <div id="myBoard"></div>
+                    </div>
+
+                    <!-- You Bar -->
+                    <div class="player-strip player-bottom" id="playerStrip">
+                        <div class="player-info">
+                            <div class="player-avatar" id="playerAvatar">
+                                ♔
+                            </div>
+                            <div class="player-meta">
+                                <span class="player-name" id="playerNameDisplay">You</span>
+                                <span class="player-role" id="playerRoleDisplay">Your Pieces</span>
+                            </div>
+                        </div>
+                        <span class="badge badge-white" id="turnIndicatorBadge">Ready</span>
+                    </div>
+                </div>
+
+                <!-- Right: Game Dashboard & Sidebar -->
+                <aside class="game-sidebar">
+                    <!-- Status Card -->
+                    <div class="sidebar-card status-card">
+                        <div class="status-header">
+                            <span>Game Status</span>
+                            <span class="badge badge-live" id="liveBadge">
+                                <span class="pulse-dot"></span>
+                                Match Live
+                            </span>
+                        </div>
+                        <!-- Required #status element -->
+                        <div id="status"></div>
+
+                        <!-- Share Invite Box (Visible before black joins) -->
+                        <div class="share-box" id="inviteBox">
+                            <div class="share-box-title">
+                                <span>📤</span>
+                                <span>Invite Friend to Play</span>
+                            </div>
+                            <div class="share-input-row">
+                                <input type="text" class="share-link-input" id="shareLinkInput" readonly />
+                                <button type="button" class="btn btn-primary" id="copyShareLinkBtn" style="padding: 8px 14px; font-size: 0.85rem;">
+                                    Copy Link
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Move History Card -->
+                    <div class="sidebar-card moves-card">
+                        <div class="moves-header">
+                            <h3>Move History</h3>
+                            <button type="button" class="btn-soft" id="copyPgnBtn" title="Copy PGN notation to clipboard">
+                                📋 Copy PGN
+                            </button>
+                        </div>
+                        <!-- Formatted Moves List -->
+                        <div class="moves-list" id="formattedMovesList">
+                            <div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 12px 0;" id="emptyMovesText">
+                                Game not started yet
+                            </div>
+                        </div>
+                        <!-- Required #pgn element (kept for tests & script compatibility) -->
+                        <div id="pgn"></div>
+                    </div>
+
+                    <!-- Match Action Controls -->
+                    <div class="sidebar-card" style="padding: 16px;">
+                        <div class="sidebar-actions">
+                            <button type="button" class="btn btn-secondary" id="flipBoardBtn">
+                                🔄 Flip Board
+                            </button>
+                            <a href="/" class="btn btn-secondary" id="exitGameBtn">
+                                🏠 Lobby
+                            </a>
+                        </div>
+                    </div>
+                </aside>
+            </main>
+
+            <!-- Footer -->
+            <footer class="app-footer">
+                DolpBrain Chess &bull; Real-time Playful Chess &bull; Sky Blue & White Theme
+            </footer>
+        </div>
+
+        <!-- Game Over Celebration Modal -->
+        <div class="modal-overlay" id="gameOverModal">
+            <div class="modal-dialog">
+                <div class="modal-badge-icon" id="modalIcon">🏆</div>
+                <h2 class="modal-title" id="modalTitle">Game Over</h2>
+                <p class="modal-description" id="modalDescription">Checkmate, White wins.</p>
+                <div class="modal-buttons">
+                    <a href="/" class="btn btn-primary">
+                        <span>🎮</span> Play Another Match
+                    </a>
+                    <button type="button" class="btn btn-secondary" id="modalCopyPgnBtn">
+                        <span>📋</span> Copy Game PGN
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications Container -->
+        <div class="toast-container" id="toastContainer"></div>
+
+        <script src="/public/js/app/game.js"></script>
+    </body>
+</html>

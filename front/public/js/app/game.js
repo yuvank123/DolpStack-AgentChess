@@ -1,0 +1,439 @@
+"use strict";
+(function () {
+    var _a;
+    const playerColor = document.body.dataset.color === 'black' ? 'black' : 'white';
+    const isWhite = playerColor === 'white';
+    const code = (_a = new URLSearchParams(window.location.search).get('code')) !== null && _a !== void 0 ? _a : '';
+    let gameHasStarted = false;
+    let gameOver = false;
+    let endMessage = '';
+    const game = new Chess();
+    const $status = $('#status');
+    const $pgn = $('#pgn');
+    let board = null;
+    class SoundFX {
+        constructor() {
+            this.ctx = null;
+            this.enabled = true;
+            this.enabled = safeGet('dolpbrain.sound') !== 'muted';
+            this.updateBtn();
+        }
+        toggle() {
+            this.enabled = !this.enabled;
+            safeSet('dolpbrain.sound', this.enabled ? 'enabled' : 'muted');
+            this.updateBtn();
+            showToast(this.enabled ? 'Sound FX Enabled 🔊' : 'Sound FX Muted 🔇');
+        }
+        updateBtn() {
+            $('#soundToggleBtn').text(this.enabled ? '🔊' : '🔇');
+        }
+        initCtx() {
+            if (!this.enabled)
+                return null;
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx)
+                    this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+            return this.ctx;
+        }
+        playMove() {
+            const ctx = this.initCtx();
+            if (!ctx)
+                return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(160, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(70, ctx.currentTime + 0.08);
+            gain.gain.setValueAtTime(0.14, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.08);
+        }
+        playCapture() {
+            const ctx = this.initCtx();
+            if (!ctx)
+                return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(220, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.12, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.1);
+        }
+        playCheck() {
+            const ctx = this.initCtx();
+            if (!ctx)
+                return;
+            const now = ctx.currentTime;
+            [520, 660].forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+                gain.gain.setValueAtTime(0.16, now + idx * 0.09);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + (idx + 1) * 0.09);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + idx * 0.09);
+                osc.stop(now + (idx + 1) * 0.09);
+            });
+        }
+        playFanfare() {
+            const ctx = this.initCtx();
+            if (!ctx)
+                return;
+            const now = ctx.currentTime;
+            [523.25, 659.25, 783.99].forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                gain.gain.setValueAtTime(0.2, now + idx * 0.12);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + (idx + 1) * 0.18);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + idx * 0.12);
+                osc.stop(now + (idx + 1) * 0.18);
+            });
+        }
+    }
+    const soundFX = new SoundFX();
+    function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas)
+            return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx)
+            return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#38bdf8', '#0ea5e9', '#0284c7', '#bae6fd', '#ffffff', '#7dd3fc'];
+        const particles = [];
+        for (let i = 0; i < 90; i++) {
+            particles.push({
+                x: window.innerWidth * 0.5,
+                y: window.innerHeight * 0.4,
+                vx: (Math.random() - 0.5) * 14,
+                vy: (Math.random() - 0.8) * 16,
+                size: Math.random() * 8 + 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rotation: Math.random() * 360,
+                vr: (Math.random() - 0.5) * 10,
+            });
+        }
+        let frame = 0;
+        function step() {
+            if (!ctx)
+                return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let alive = false;
+            for (const p of particles) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.35;
+                p.vx *= 0.98;
+                p.rotation += p.vr;
+                if (p.y < canvas.height + 20) {
+                    alive = true;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                }
+            }
+            frame++;
+            if (alive && frame < 200) {
+                requestAnimationFrame(step);
+            }
+            else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+        requestAnimationFrame(step);
+    }
+    function showToast(text) {
+        const $toast = $('<div class="toast"></div>').text(text);
+        $('#toastContainer').append($toast);
+        setTimeout(() => {
+            $toast.fadeOut(300, () => { $toast.remove(); });
+        }, 2200);
+    }
+    function copyToClipboard(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
+                fallbackCopy(text, successMsg);
+            });
+        }
+        else {
+            fallbackCopy(text, successMsg);
+        }
+    }
+    function fallbackCopy(text, successMsg) {
+        const $temp = $('<textarea>').val(text).appendTo('body').select();
+        document.execCommand('copy');
+        $temp.remove();
+        showToast(successMsg);
+    }
+    $('#roomCodeDisplay').text('Room: #' + (code || 'game'));
+    const myName = getUsername() || (isWhite ? 'White Player' : 'Black Player');
+    $('#playerNameDisplay').text(myName);
+    if (isWhite) {
+        $('#perspectiveBadge').text('♔ Playing White').attr('class', 'badge badge-sky');
+        $('#playerAvatar').text('♔').addClass('avatar-white');
+        $('#playerRoleDisplay').text('White Pieces (You)');
+        $('#opponentAvatar').text('♚').addClass('avatar-black');
+        $('#opponentRoleDisplay').text('Black Pieces');
+    }
+    else {
+        $('#perspectiveBadge').text('♚ Playing Black').attr('class', 'badge badge-white');
+        $('#playerAvatar').text('♚').addClass('avatar-black');
+        $('#playerRoleDisplay').text('Black Pieces (You)');
+        $('#opponentAvatar').text('♔').addClass('avatar-white');
+        $('#opponentRoleDisplay').text('White Pieces');
+    }
+    const joinLink = window.location.origin + '/black?code=' + encodeURIComponent(code);
+    $('#shareLinkInput').val(joinLink);
+    function renderMovesList() {
+        const history = game.history();
+        const $container = $('#formattedMovesList');
+        if (!history || history.length === 0) {
+            $container.html('<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 12px 0;">Game not started yet</div>');
+            return;
+        }
+        $container.empty();
+        for (let i = 0; i < history.length; i += 2) {
+            const moveNum = Math.floor(i / 2) + 1;
+            const whiteMove = history[i] || '';
+            const blackMove = history[i + 1] || '';
+            const $row = $(`
+        <div class="move-row">
+          <span class="move-number">${moveNum}.</span>
+          <span class="move-cell white-move">${whiteMove}</span>
+          <span class="move-cell black-move">${blackMove}</span>
+        </div>
+      `);
+            $container.append($row);
+        }
+        $container.scrollTop($container.prop('scrollHeight'));
+    }
+    function highlightLastMove(move) {
+        $('#myBoard .square-55d63').removeClass('last-move-source last-move-target');
+        if (move && move.from && move.to) {
+            $('#myBoard .square-' + move.from).addClass('last-move-source');
+            $('#myBoard .square-' + move.to).addClass('last-move-target');
+        }
+    }
+    function onDragStart(_source, piece) {
+        if (game.game_over() || !gameHasStarted || gameOver)
+            return false;
+        if ((playerColor === 'black' && piece.search(/^w/) !== -1) ||
+            (playerColor === 'white' && piece.search(/^b/) !== -1))
+            return false;
+        if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
+            (game.turn() === 'b' && piece.search(/^w/) !== -1))
+            return false;
+    }
+    function onDrop(source, target) {
+        const isCapture = !!game.get(target);
+        const theMove = { from: source, to: target, promotion: 'q' };
+        const moveResult = game.move(theMove);
+        if (moveResult === null)
+            return 'snapback';
+        if (isCapture) {
+            soundFX.playCapture();
+        }
+        else {
+            soundFX.playMove();
+        }
+        if (game.in_check()) {
+            soundFX.playCheck();
+        }
+        socket.emit('move', theMove);
+        highlightLastMove(theMove);
+        updateStatus();
+    }
+    function onSnapEnd() {
+        board.position(game.fen());
+    }
+    function updateStatus() {
+        let status;
+        const isBlackTurn = game.turn() === 'b';
+        const moveColor = isBlackTurn ? 'Black' : 'White';
+        const isMyTurn = (playerColor === 'white' && !isBlackTurn) || (playerColor === 'black' && isBlackTurn);
+        if (endMessage) {
+            status = endMessage;
+        }
+        else if (game.in_checkmate()) {
+            status = 'Game over, ' + moveColor + ' is in checkmate.';
+        }
+        else if (game.in_draw()) {
+            status = 'Game over, drawn position';
+        }
+        else if (gameOver) {
+            status = 'Opponent disconnected, you win!';
+        }
+        else if (!gameHasStarted) {
+            status = playerColor === 'white' ? 'Waiting for black to join' : 'Joining...';
+        }
+        else {
+            status = moveColor + ' to move';
+            if (game.in_check()) {
+                status += ', ' + moveColor + ' is in check';
+            }
+        }
+        $status.text(status);
+        $pgn.text(game.pgn());
+        renderMovesList();
+        if (gameOver) {
+            $('#playerStrip, #opponentStrip').removeClass('active-turn');
+            $('#turnIndicatorBadge').text('Game Finished').attr('class', 'badge badge-white');
+        }
+        else if (!gameHasStarted) {
+            $('#turnIndicatorBadge').text('Waiting...').attr('class', 'badge badge-white');
+            $('#opponentStatusBadge').html('<span class="pulse-dot"></span> Waiting...');
+        }
+        else {
+            $('#opponentStatusBadge').html('<span class="pulse-dot"></span> Ready').attr('class', 'badge badge-live');
+            if (isMyTurn) {
+                $('#playerStrip').addClass('active-turn');
+                $('#opponentStrip').removeClass('active-turn');
+                $('#turnIndicatorBadge').text('Your Turn ✨').attr('class', 'badge badge-sky');
+            }
+            else {
+                $('#opponentStrip').addClass('active-turn');
+                $('#playerStrip').removeClass('active-turn');
+                $('#turnIndicatorBadge').text('Opponent Turn ⏳').attr('class', 'badge badge-white');
+            }
+        }
+    }
+    function describe(over) {
+        const winner = over.result === 'white_win' ? 'White' : over.result === 'black_win' ? 'Black' : '';
+        switch (over.termination) {
+            case 'checkmate': return 'Checkmate, ' + winner + ' wins.';
+            case 'disconnect': return 'Opponent disconnected, ' + winner + ' wins.';
+            case 'stalemate': return 'Game over, stalemate.';
+            case 'insufficient_material': return 'Game over, draw (insufficient material).';
+            case 'threefold_repetition': return 'Game over, draw (threefold repetition).';
+            case 'fifty_move_rule': return 'Game over, draw (fifty-move rule).';
+            default: return 'Game over, draw.';
+        }
+    }
+    function showGameOverModal(msg, result) {
+        $('#modalDescription').text(msg);
+        const didIWin = (result === 'white_win' && playerColor === 'white') ||
+            (result === 'black_win' && playerColor === 'black');
+        if (didIWin) {
+            $('#modalIcon').text('🏆');
+            $('#modalTitle').text('Victory!');
+            launchConfetti();
+            soundFX.playFanfare();
+        }
+        else if (result === 'draw') {
+            $('#modalIcon').text('🤝');
+            $('#modalTitle').text('Drawn Game');
+        }
+        else {
+            $('#modalIcon').text('👏');
+            $('#modalTitle').text('Good Game!');
+        }
+        $('#gameOverModal').addClass('open');
+    }
+    board = Chessboard('myBoard', {
+        draggable: true,
+        position: 'start',
+        onDragStart,
+        onDrop,
+        onSnapEnd,
+        pieceTheme: '/public/img/chesspieces/wikipedia/{piece}.png',
+    });
+    if (playerColor === 'black') {
+        board.flip();
+    }
+    updateStatus();
+    window.addEventListener('resize', () => {
+        if (board && typeof board.resize === 'function') {
+            board.resize();
+        }
+    });
+    socket.on('newMove', (move) => {
+        const isCapture = !!game.get(move.to);
+        game.move(move);
+        board.position(game.fen());
+        highlightLastMove(move);
+        if (isCapture) {
+            soundFX.playCapture();
+        }
+        else {
+            soundFX.playMove();
+        }
+        if (game.in_check()) {
+            soundFX.playCheck();
+        }
+        updateStatus();
+    });
+    socket.on('moveRejected', (data) => {
+        game.load(data.fen);
+        board.position(data.fen);
+        updateStatus();
+    });
+    socket.on('startGame', () => {
+        gameHasStarted = true;
+        $('#inviteBox').slideUp();
+        showToast('Match Started! Best of luck! ♟️');
+        updateStatus();
+    });
+    socket.on('gameOver', (over) => {
+        gameOver = true;
+        endMessage = describe(over);
+        updateStatus();
+        showGameOverModal(endMessage, over.result);
+    });
+    socket.on('gameOverDisconnect', () => {
+        gameOver = true;
+        updateStatus();
+    });
+    socket.on('joinError', (err) => {
+        window.location.replace('/?error=' + encodeURIComponent(err));
+    });
+    $('#soundToggleBtn').on('click', () => {
+        soundFX.toggle();
+    });
+    $('#flipBoardBtn').on('click', () => {
+        board.flip();
+        showToast('Flipped board view 🔄');
+    });
+    $('#copyRoomBtn, #copyShareLinkBtn').on('click', () => {
+        copyToClipboard(joinLink, 'Invite link copied to clipboard! 📋');
+    });
+    $('#copyPgnBtn, #modalCopyPgnBtn').on('click', () => {
+        const pgnText = game.pgn() || 'No moves played yet';
+        copyToClipboard(pgnText, 'PGN notation copied to clipboard! 📋');
+    });
+    $('#gameOverModal').on('click', (e) => {
+        if (e.target === e.currentTarget) {
+            $('#gameOverModal').removeClass('open');
+        }
+    });
+    if (code) {
+        socket.emit('joinGame', {
+            code,
+            color: playerColor === 'white' ? 'w' : 'b',
+            token: getToken(),
+            username: getUsername(),
+        });
+    }
+})();
