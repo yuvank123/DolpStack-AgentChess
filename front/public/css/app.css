@@ -727,6 +727,12 @@ h4 {
   background-color: rgba(125, 211, 252, 0.65) !important;
 }
 
+/* Floating dragged / animated piece appended to <body> by chessboard.js */
+body > .piece-417db {
+  z-index: 100;
+  pointer-events: none;
+}
+
 /* ==========================================================================
    Game Sidebar / Control Dashboard
    ========================================================================== */
