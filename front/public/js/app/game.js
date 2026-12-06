@@ -11,6 +11,8 @@
     const $status = $('#status');
     const $pgn = $('#pgn');
     let board = null;
+    let isDraggingPiece = false;
+    let isCancellingTouch = false;
     class SoundFX {
         constructor() {
             this.ctx = null;
@@ -246,8 +248,12 @@
         if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
             (game.turn() === 'b' && piece.search(/^w/) !== -1))
             return false;
+        isDraggingPiece = true;
     }
     function onDrop(source, target) {
+        isDraggingPiece = false;
+        if (isCancellingTouch || target === 'offboard')
+            return 'snapback';
         const isCapture = !!game.get(target);
         const theMove = { from: source, to: target, promotion: 'q' };
         const moveResult = game.move(theMove);
@@ -267,7 +273,11 @@
         updateStatus();
     }
     function onSnapEnd() {
+        isDraggingPiece = false;
         board.position(game.fen());
+    }
+    function onSnapbackEnd() {
+        isDraggingPiece = false;
     }
     function updateStatus() {
         let status;
@@ -358,8 +368,45 @@
         onDragStart,
         onDrop,
         onSnapEnd,
+        onSnapbackEnd,
         pieceTheme: '/public/img/chesspieces/wikipedia/{piece}.png',
     });
+    const boardEl = document.getElementById('myBoard');
+    function onBoardTouchMove(e) {
+        if (isDraggingPiece && e.cancelable) {
+            e.preventDefault();
+        }
+    }
+    function clearDragState() {
+        isDraggingPiece = false;
+    }
+    function onTouchCancel() {
+        if (!isDraggingPiece)
+            return;
+        isDraggingPiece = false;
+        isCancellingTouch = true;
+        try {
+            $(window).trigger($.Event('mouseup', { pageX: NaN, pageY: NaN }));
+        }
+        finally {
+            isCancellingTouch = false;
+        }
+    }
+    if (boardEl) {
+        boardEl.addEventListener('touchmove', onBoardTouchMove, { passive: false });
+    }
+    window.addEventListener('touchend', clearDragState);
+    window.addEventListener('mouseup', clearDragState);
+    window.addEventListener('touchcancel', onTouchCancel);
+    function cleanupTouchListeners() {
+        if (boardEl) {
+            boardEl.removeEventListener('touchmove', onBoardTouchMove);
+        }
+        window.removeEventListener('touchend', clearDragState);
+        window.removeEventListener('mouseup', clearDragState);
+        window.removeEventListener('touchcancel', onTouchCancel);
+    }
+    window.addEventListener('pagehide', cleanupTouchListeners, { once: true });
     if (playerColor === 'black') {
         board.flip();
     }
