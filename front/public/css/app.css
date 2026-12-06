@@ -41,7 +41,9 @@
   --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -92,7 +94,10 @@ body::after {
    Typography & Playful Badges
    ========================================================================== */
 
-h1, h2, h3, h4 {
+h1,
+h2,
+h3,
+h4 {
   color: var(--text-dark);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -139,9 +144,20 @@ h1, h2, h3, h4 {
 }
 
 @keyframes pulse-ring {
-  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
 }
 
 /* ==========================================================================
@@ -486,9 +502,19 @@ h1, h2, h3, h4 {
 }
 
 @keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-6px); }
-  75% { transform: translateX(6px); }
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-6px);
+  }
+
+  75% {
+    transform: translateX(6px);
+  }
 }
 
 /* Feature Cards Strip */
@@ -686,7 +712,8 @@ h1, h2, h3, h4 {
 }
 
 /* Square highlights on move & drag */
-.highlight1-32417, .highlight2-9c5d2 {
+.highlight1-32417,
+.highlight2-9c5d2 {
   box-shadow: inset 0 0 0 3px var(--sky-600), inset 0 0 10px rgba(14, 165, 233, 0.4) !important;
   background-color: rgba(186, 230, 253, 0.65) !important;
 }
@@ -859,7 +886,8 @@ h1, h2, h3, h4 {
   border-radius: var(--radius-xs);
   border: 1px solid var(--border-light);
   margin-top: 10px;
-  display: none; /* Can be toggled if requested, or kept for tests */
+  display: none;
+  /* Can be toggled if requested, or kept for tests */
 }
 
 /* Quick Action Buttons in sidebar */
@@ -906,8 +934,15 @@ h1, h2, h3, h4 {
 }
 
 @keyframes toast-in {
-  from { opacity: 0; transform: translateY(16px) scale(0.9); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* Game Over Modal Overlay */
@@ -955,8 +990,13 @@ h1, h2, h3, h4 {
 }
 
 @keyframes bounce {
-  from { transform: translateY(0); }
-  to { transform: translateY(-8px); }
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-8px);
+  }
 }
 
 .modal-title {
@@ -1009,4 +1049,3 @@ h1, h2, h3, h4 {
 .app-footer a:hover {
   text-decoration: underline;
 }
-

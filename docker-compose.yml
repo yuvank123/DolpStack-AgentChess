@@ -5,7 +5,7 @@ services:
       POSTGRES_USER: chess
       POSTGRES_PASSWORD: chess
       POSTGRES_DB: chess
-    ports: ["5433:5432"]
-    volumes: ["pgdata:/var/lib/postgresql/data"]
+    ports: ["5433:5432"] # changes the port mapping from 5432 to 5433, because the default port 5432 is already in use 
+    volumes: ["pgdata:/var/lib/postgresql/ # this is for storing the data"]
 volumes:
   pgdata:
