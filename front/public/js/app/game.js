@@ -202,6 +202,7 @@
     $('#roomCodeDisplay').text('Room: #' + (code || 'game'));
     const myName = getUsername() || (isWhite ? 'White Player' : 'Black Player');
     $('#playerNameDisplay').text(myName);
+    $('#sidebarPlayerName').text(myName);
     if (isWhite) {
         $('#perspectiveBadge').text('♔ Playing White').attr('class', 'badge badge-sky');
         $('#playerAvatar').text('♔').addClass('avatar-white');

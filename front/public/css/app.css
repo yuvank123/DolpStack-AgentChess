@@ -828,6 +828,23 @@ h4 {
     padding: clamp(14px, 1.8vh, 18px) clamp(16px, 1.8vw, 20px);
   }
 
+  .game-sidebar .match-info-card {
+    padding: clamp(10px, 1.4vh, 14px) clamp(14px, 1.6vw, 18px);
+  }
+
+  .game-sidebar .match-info-card #copyRoomBtn {
+    min-height: 32px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+
+  .game-sidebar .match-info-card #perspectiveBadge {
+    padding: 5px 10px;
+    font-size: 0.74rem;
+    line-height: 1.2;
+  }
+
   .game-sidebar .status-header {
     font-size: 0.75rem;
     margin-bottom: 6px;
@@ -1098,6 +1115,66 @@ body > .piece-417db {
 }
 
 /* Status Banner */
+.match-info-card {
+  border-top: 4px solid var(--sky-400);
+}
+
+.match-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.match-info-card #copyRoomBtn {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.match-info-card #roomCodeDisplay {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.match-info-card #perspectiveBadge {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.match-player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-light);
+  min-width: 0;
+}
+
+.match-player-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.match-player-name {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
 .status-card {
   border-top: 5px solid var(--sky-500);
 }
@@ -1630,6 +1707,25 @@ body > .piece-417db {
     border-radius: var(--radius-md);
   }
 
+  .game-sidebar .match-info-card {
+    padding: 12px 14px;
+  }
+
+  .game-sidebar .match-info-card #copyRoomBtn {
+    padding: 5px 11px;
+    font-size: 0.78rem;
+    min-height: 36px;
+    line-height: 1.2;
+  }
+
+  .game-sidebar .match-info-card #perspectiveBadge {
+    padding: 5px 10px;
+    font-size: 0.72rem;
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+  }
+
   .game-sidebar .status-header {
     font-size: 0.75rem;
     margin-bottom: 6px;
@@ -1775,13 +1871,11 @@ body > .piece-417db {
   }
 
   body[data-color] .game-utility-bar {
-    width: 100%;
     gap: 6px;
   }
 
-  body[data-color] #copyRoomBtn {
-    margin-right: auto;
-    flex: 0 1 auto;
+  .game-sidebar .match-info-row {
+    gap: 6px;
   }
 }
 

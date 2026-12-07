@@ -14,15 +14,6 @@
                 </div>
 
                 <div class="game-utility-bar">
-                    <button type="button" class="btn btn-soft" id="copyRoomBtn" title="Copy room invite link">
-                        <span>🔗</span>
-                        <span id="roomCodeDisplay">Room Code</span>
-                    </button>
-
-                    <span class="badge badge-sky" id="perspectiveBadge">
-                        Loading...
-                    </span>
-
                     <button type="button" class="btn-icon" id="soundToggleBtn" title="Toggle Sound FX">
                         🔊
                     </button>
@@ -72,6 +63,24 @@
 
                 <!-- Right: Game Dashboard & Sidebar -->
                 <aside class="game-sidebar">
+                    <!-- Match Info Card -->
+                    <div class="sidebar-card match-info-card" id="matchInfoCard">
+                        <div class="match-info-row">
+                            <button type="button" class="btn btn-soft" id="copyRoomBtn" title="Copy room invite link">
+                                <span>🔗</span>
+                                <span id="roomCodeDisplay">Room Code</span>
+                            </button>
+
+                            <span class="badge badge-sky" id="perspectiveBadge">
+                                Loading...
+                            </span>
+                        </div>
+                        <div class="match-player-row">
+                            <span class="match-player-label">Playing as</span>
+                            <span class="match-player-name" id="sidebarPlayerName">Player</span>
+                        </div>
+                    </div>
+
                     <!-- Status Card -->
                     <div class="sidebar-card status-card">
                         <div class="status-header">
