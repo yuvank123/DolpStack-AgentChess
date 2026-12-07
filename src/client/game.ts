@@ -383,12 +383,60 @@
     }
   }
 
+  function tryPlayerMove(source: string, target: string, syncBoard = true): boolean {
+    if (!source || !target || source === target || !canInteractWithPiece(source)) {
+      return false;
+    }
+
+    const hadTargetPiece = !!game.get(target);
+    const theMove = { from: source, to: target, promotion: 'q' }; // always promote to queen
+    const moveResult = game.move(theMove);
+    if (moveResult === null) {
+      return false;
+    }
+
+    const isCapture = hadTargetPiece || Boolean((moveResult as { captured?: string }).captured);
+
+    clearSelection();
+
+    if (isCapture) {
+      soundFX.playCapture();
+    } else {
+      soundFX.playMove();
+    }
+
+    if (game.in_check()) {
+      soundFX.playCheck();
+    }
+
+    socket.emit('move', theMove);
+    highlightLastMove(theMove);
+    updateStatus();
+
+    if (syncBoard && board && typeof board.position === 'function') {
+      board.position(game.fen());
+    }
+
+    return true;
+  }
+
   function handleSquareTap(square: string): void {
-    if (!canInteractWithPiece(square)) {
-      clearSelection();
+    if (selectedSquare) {
+      if (selectedSquare === square) {
+        clearSelection();
+        return;
+      }
+      if (canInteractWithPiece(square)) {
+        selectSquare(square);
+        return;
+      }
+      if (!tryPlayerMove(selectedSquare, square)) {
+        clearSelection();
+      }
       return;
     }
-    if (selectedSquare === square) {
+
+    if (!canInteractWithPiece(square)) {
       clearSelection();
       return;
     }
@@ -417,29 +465,10 @@
       return 'snapback';
     }
 
-    const isCapture = !!game.get(target);
-    const theMove = { from: source, to: target, promotion: 'q' }; // always promote to queen
-    const moveResult = game.move(theMove);
-    if (moveResult === null) {
+    if (!tryPlayerMove(source, target, false)) {
       clearSelection();
       return 'snapback';
     }
-
-    clearSelection();
-
-    if (isCapture) {
-      soundFX.playCapture();
-    } else {
-      soundFX.playMove();
-    }
-
-    if (game.in_check()) {
-      soundFX.playCheck();
-    }
-
-    socket.emit('move', theMove);
-    highlightLastMove(theMove);
-    updateStatus();
   }
 
   function onSnapEnd() {
