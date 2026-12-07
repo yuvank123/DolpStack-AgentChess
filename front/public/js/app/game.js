@@ -780,7 +780,7 @@
     let layoutObserver = null;
     if (typeof ResizeObserver !== 'undefined') {
         layoutObserver = new ResizeObserver(scheduleBoardResize);
-        [boardArenaEl, navHeaderEl, opponentStripEl, playerStripEl, appFooterEl].forEach((el) => {
+        [boardArenaEl, boardEl, navHeaderEl, opponentStripEl, playerStripEl, appFooterEl].forEach((el) => {
             if (el)
                 layoutObserver === null || layoutObserver === void 0 ? void 0 : layoutObserver.observe(el);
         });

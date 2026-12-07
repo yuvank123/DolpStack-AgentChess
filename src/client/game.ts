@@ -858,7 +858,7 @@
   let layoutObserver: ResizeObserver | null = null;
   if (typeof ResizeObserver !== 'undefined') {
     layoutObserver = new ResizeObserver(scheduleBoardResize);
-    [boardArenaEl, navHeaderEl, opponentStripEl, playerStripEl, appFooterEl].forEach((el) => {
+    [boardArenaEl, boardEl, navHeaderEl, opponentStripEl, playerStripEl, appFooterEl].forEach((el) => {
       if (el) layoutObserver?.observe(el);
     });
   }
