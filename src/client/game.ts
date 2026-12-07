@@ -14,6 +14,25 @@
   let isCancellingTouch = false;
   let lastMove: { from: string; to: string } | undefined;
 
+  type GuidanceStyle = 'dots' | 'tiles';
+  const GUIDANCE_STYLE_KEY = 'dolpbrain.guidance';
+  let guidanceStyle: GuidanceStyle = safeGet(GUIDANCE_STYLE_KEY) === 'tiles' ? 'tiles' : 'dots';
+  let selectedSquare: string | null = null;
+  let legalTargetSquares: string[] = [];
+
+  interface PressOrigin {
+    square: string;
+    startX: number;
+    startY: number;
+    moved: boolean;
+    isTouch: boolean;
+    touchId: number | null;
+  }
+
+  let activePress: PressOrigin | null = null;
+  let lastTouchTimestamp = 0;
+  const TAP_MOVE_THRESHOLD_PX = 8;
+
   // --- Sound Effects Synthesizer (Web Audio API) ---
   class SoundFX {
     private ctx: AudioContext | null = null;
@@ -263,23 +282,93 @@
     }
   }
 
-  function onDragStart(_source: string, piece: string): boolean | void {
+  // --- Piece Selection & Legal Move Indicators ---
+  function canInteractWithPiece(square: string): boolean {
+    if (game.game_over() || !gameHasStarted || gameOver) return false;
+    const piece = game.get(square);
+    if (!piece) return false;
+    const myColor = playerColor === 'black' ? 'b' : 'w';
+    return piece.color === myColor && game.turn() === myColor;
+  }
+
+  function getLegalTargetsForSquare(square: string): string[] {
+    const moves = game.moves({ square, verbose: true }) as Array<{ to: string }>;
+    const seen = new Set<string>();
+    const targets: string[] = [];
+    for (const move of moves) {
+      if (!seen.has(move.to)) {
+        seen.add(move.to);
+        targets.push(move.to);
+      }
+    }
+    return targets;
+  }
+
+  function renderSelectionAndLegalMoves(): void {
+    $('#myBoard .square-55d63').removeClass('selected-square legal-move-dest');
+    if (!selectedSquare) return;
+    $('#myBoard .square-' + selectedSquare).addClass('selected-square');
+    for (const targetSq of legalTargetSquares) {
+      $('#myBoard .square-' + targetSq).addClass('legal-move-dest');
+    }
+  }
+
+  function clearSelection(): void {
+    if (!selectedSquare && legalTargetSquares.length === 0) return;
+    selectedSquare = null;
+    legalTargetSquares = [];
+    renderSelectionAndLegalMoves();
+  }
+
+  function selectSquare(square: string): void {
+    selectedSquare = square;
+    legalTargetSquares = getLegalTargetsForSquare(square);
+    renderSelectionAndLegalMoves();
+  }
+
+  function handleSquareTap(square: string): void {
+    if (!canInteractWithPiece(square)) {
+      clearSelection();
+      return;
+    }
+    if (selectedSquare === square) {
+      clearSelection();
+      return;
+    }
+    selectSquare(square);
+  }
+
+  function onDragStart(source: string, piece: string): boolean | void {
     if (game.game_over() || !gameHasStarted || gameOver) return false;
     if ((playerColor === 'black' && piece.search(/^w/) !== -1) ||
         (playerColor === 'white' && piece.search(/^b/) !== -1)) return false;
     if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
         (game.turn() === 'b' && piece.search(/^w/) !== -1)) return false;
+    if (selectedSquare && selectedSquare !== source) {
+      clearSelection();
+    }
     isDraggingPiece = true;
   }
 
   function onDrop(source: string, target: string): string | void {
     isDraggingPiece = false;
-    if (isCancellingTouch || target === 'offboard') return 'snapback';
+    if (isCancellingTouch || target === 'offboard') {
+      clearSelection();
+      return 'snapback';
+    }
+    if (source === target) {
+      return 'snapback';
+    }
 
     const isCapture = !!game.get(target);
     const theMove = { from: source, to: target, promotion: 'q' }; // always promote to queen
     const moveResult = game.move(theMove);
-    if (moveResult === null) return 'snapback';
+    if (moveResult === null) {
+      clearSelection();
+      return 'snapback';
+    }
+
+    clearSelection();
 
     if (isCapture) {
       soundFX.playCapture();
@@ -464,6 +553,131 @@
     pieceTheme: '/public/img/chesspieces/wikipedia/{piece}.png',
   });
 
+  function applyGuidanceStyle(style: GuidanceStyle): void {
+    guidanceStyle = style;
+    safeSet(GUIDANCE_STYLE_KEY, style);
+    if (boardEl) {
+      boardEl.classList.toggle('guidance-dots', style === 'dots');
+      boardEl.classList.toggle('guidance-tiles', style === 'tiles');
+    }
+    $('#guidanceDotsBtn').toggleClass('active', style === 'dots');
+    $('#guidanceTilesBtn').toggleClass('active', style === 'tiles');
+  }
+
+  applyGuidanceStyle(guidanceStyle);
+
+  function getSquareFromTarget(target: EventTarget | null): string | null {
+    if (!(target instanceof Element)) return null;
+    const squareEl = target.closest('.square-55d63');
+    return squareEl ? squareEl.getAttribute('data-square') : null;
+  }
+
+  function getSquareFromPoint(clientX: number, clientY: number): string | null {
+    const el = document.elementFromPoint(clientX, clientY);
+    return getSquareFromTarget(el);
+  }
+
+  function isGuidanceOrFlipControl(target: EventTarget | null): boolean {
+    if (!(target instanceof Element)) return false;
+    return Boolean(target.closest('#guidanceToggleRow') || target.closest('#flipBoardBtn'));
+  }
+
+  function findTouchById(list: TouchList, id: number | null): Touch | null {
+    if (id === null) return null;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].identifier === id) return list[i];
+    }
+    return null;
+  }
+
+  function onDocumentMouseDown(e: MouseEvent): void {
+    if (Date.now() - lastTouchTimestamp < 600) return;
+    if (e.button !== 0) return;
+    if (isGuidanceOrFlipControl(e.target)) return;
+    if (!boardEl || !(e.target instanceof Node) || !boardEl.contains(e.target)) {
+      activePress = null;
+      clearSelection();
+      return;
+    }
+    const square = getSquareFromTarget(e.target);
+    activePress = square
+      ? { square, startX: e.clientX, startY: e.clientY, moved: false, isTouch: false, touchId: null }
+      : null;
+  }
+
+  function onWindowMouseMove(e: MouseEvent): void {
+    if (!activePress || activePress.isTouch || activePress.moved) return;
+    if (Math.hypot(e.clientX - activePress.startX, e.clientY - activePress.startY) > TAP_MOVE_THRESHOLD_PX) {
+      activePress.moved = true;
+    }
+  }
+
+  function onWindowMouseUp(e: MouseEvent): void {
+    isDraggingPiece = false;
+    if (Date.now() - lastTouchTimestamp < 600) return;
+    if (!activePress || activePress.isTouch) return;
+    const press = activePress;
+    activePress = null;
+    if (press.moved) {
+      clearSelection();
+      return;
+    }
+    const releaseSquare = getSquareFromPoint(e.clientX, e.clientY) ?? getSquareFromTarget(e.target);
+    if (releaseSquare === press.square) {
+      handleSquareTap(press.square);
+    } else {
+      clearSelection();
+    }
+  }
+
+  function onDocumentTouchStart(e: TouchEvent): void {
+    lastTouchTimestamp = Date.now();
+    if (isGuidanceOrFlipControl(e.target)) return;
+    if (!boardEl || !(e.target instanceof Node) || !boardEl.contains(e.target)) {
+      activePress = null;
+      clearSelection();
+      return;
+    }
+    if (e.touches.length !== 1) {
+      activePress = null;
+      return;
+    }
+    const touch = e.touches[0];
+    const square = getSquareFromTarget(e.target);
+    activePress = square
+      ? { square, startX: touch.clientX, startY: touch.clientY, moved: false, isTouch: true, touchId: touch.identifier }
+      : null;
+  }
+
+  function onWindowTouchMove(e: TouchEvent): void {
+    if (!activePress || !activePress.isTouch || activePress.moved) return;
+    const touch = findTouchById(e.changedTouches, activePress.touchId) ?? findTouchById(e.touches, activePress.touchId);
+    if (!touch) return;
+    if (Math.hypot(touch.clientX - activePress.startX, touch.clientY - activePress.startY) > TAP_MOVE_THRESHOLD_PX) {
+      activePress.moved = true;
+    }
+  }
+
+  function onWindowTouchEnd(e: TouchEvent): void {
+    lastTouchTimestamp = Date.now();
+    isDraggingPiece = false;
+    if (!activePress || !activePress.isTouch) return;
+    const touch = findTouchById(e.changedTouches, activePress.touchId);
+    if (!touch) return;
+    const press = activePress;
+    activePress = null;
+    if (press.moved) {
+      clearSelection();
+      return;
+    }
+    const releaseSquare = getSquareFromPoint(touch.clientX, touch.clientY);
+    if (releaseSquare === press.square) {
+      handleSquareTap(press.square);
+    } else {
+      clearSelection();
+    }
+  }
+
   function onBoardTouchStart(e: TouchEvent): void {
     if (isDraggingPiece && e.cancelable) {
       e.preventDefault();
@@ -476,11 +690,9 @@
     }
   }
 
-  function clearDragState(): void {
-    isDraggingPiece = false;
-  }
-
   function onTouchCancel(): void {
+    activePress = null;
+    clearSelection();
     if (!isDraggingPiece) return;
     isDraggingPiece = false;
     isCancellingTouch = true;
@@ -495,8 +707,12 @@
     boardEl.addEventListener('touchstart', onBoardTouchStart, { passive: false });
     boardEl.addEventListener('touchmove', onBoardTouchMove, { passive: false });
   }
-  window.addEventListener('touchend', clearDragState);
-  window.addEventListener('mouseup', clearDragState);
+  document.addEventListener('mousedown', onDocumentMouseDown);
+  document.addEventListener('touchstart', onDocumentTouchStart, { passive: true });
+  window.addEventListener('mousemove', onWindowMouseMove);
+  window.addEventListener('mouseup', onWindowMouseUp);
+  window.addEventListener('touchmove', onWindowTouchMove, { passive: true });
+  window.addEventListener('touchend', onWindowTouchEnd);
   window.addEventListener('touchcancel', onTouchCancel);
 
   let lastBoardWidth = boardEl ? boardEl.clientWidth : 0;
@@ -520,6 +736,7 @@
     if (lastMove) {
       highlightLastMove(lastMove);
     }
+    renderSelectionAndLegalMoves();
   }
 
   function scheduleBoardResize(): void {
@@ -540,8 +757,12 @@
       boardEl.removeEventListener('touchstart', onBoardTouchStart);
       boardEl.removeEventListener('touchmove', onBoardTouchMove);
     }
-    window.removeEventListener('touchend', clearDragState);
-    window.removeEventListener('mouseup', clearDragState);
+    document.removeEventListener('mousedown', onDocumentMouseDown);
+    document.removeEventListener('touchstart', onDocumentTouchStart);
+    window.removeEventListener('mousemove', onWindowMouseMove);
+    window.removeEventListener('mouseup', onWindowMouseUp);
+    window.removeEventListener('touchmove', onWindowTouchMove);
+    window.removeEventListener('touchend', onWindowTouchEnd);
     window.removeEventListener('touchcancel', onTouchCancel);
     window.removeEventListener('resize', scheduleBoardResize);
     if (layoutObserver) {
@@ -567,6 +788,7 @@
 
   // --- Socket Listeners ---
   socket.on('newMove', (move: any) => {
+    clearSelection();
     const isCapture = !!game.get(move.to);
     game.move(move);
     board.position(game.fen());
@@ -586,6 +808,7 @@
   });
 
   socket.on('moveRejected', (data: { fen: string }) => {
+    clearSelection();
     game.load(data.fen);
     board.position(data.fen);
     updateStatus();
@@ -600,6 +823,7 @@
 
   socket.on('gameOver', (over: { result: string; termination: string }) => {
     gameOver = true;
+    clearSelection();
     endMessage = describe(over);
     updateStatus();
     showGameOverModal(endMessage, over.result);
@@ -607,6 +831,7 @@
 
   socket.on('gameOverDisconnect', () => {
     gameOver = true;
+    clearSelection();
     updateStatus();
   });
 
@@ -624,7 +849,16 @@
     if (lastMove) {
       highlightLastMove(lastMove);
     }
+    renderSelectionAndLegalMoves();
     showToast('Flipped board view 🔄');
+  });
+
+  $('#guidanceDotsBtn').on('click', () => {
+    applyGuidanceStyle('dots');
+  });
+
+  $('#guidanceTilesBtn').on('click', () => {
+    applyGuidanceStyle('tiles');
   });
 
   $('#copyRoomBtn, #copyShareLinkBtn').on('click', () => {
