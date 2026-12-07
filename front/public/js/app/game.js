@@ -507,7 +507,7 @@
     const MIN_DESKTOP_BOARD_SIZE = 440;
     const desktopLayoutQuery = window.matchMedia('(min-width: 861px)');
     const appWrapperEl = document.querySelector('.app-wrapper');
-    const navHeaderEl = document.querySelector('.nav-header');
+    const navHeaderEl = document.querySelector('.game-top-bar, .nav-header');
     const boardArenaEl = document.querySelector('.board-arena');
     const opponentStripEl = document.getElementById('opponentStrip');
     const playerStripEl = document.getElementById('playerStrip');

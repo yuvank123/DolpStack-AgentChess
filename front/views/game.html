@@ -7,26 +7,22 @@
         <canvas id="confettiCanvas"></canvas>
 
         <div class="app-wrapper">
-            <!-- Navigation Header -->
-            <header class="nav-header">
-                <a href="/" class="brand-link" title="Return to lobby">
+            <header class="game-top-bar" id="gameTopBar">
+                <div class="corner-brand">
                     <div class="brand-logo-icon">🐬</div>
                     <div class="brand-title">DolpBrain <span>Chess</span></div>
-                </a>
+                </div>
 
-                <div class="nav-actions">
-                    <!-- Room Code Badge & Quick Copy -->
+                <div class="game-utility-bar">
                     <button type="button" class="btn btn-soft" id="copyRoomBtn" title="Copy room invite link">
                         <span>🔗</span>
                         <span id="roomCodeDisplay">Room Code</span>
                     </button>
 
-                    <!-- Perspective Badge -->
                     <span class="badge badge-sky" id="perspectiveBadge">
                         Loading...
                     </span>
 
-                    <!-- Sound FX Toggle -->
                     <button type="button" class="btn-icon" id="soundToggleBtn" title="Toggle Sound FX">
                         🔊
                     </button>

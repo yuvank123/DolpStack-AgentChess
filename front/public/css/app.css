@@ -683,49 +683,64 @@ h4 {
     padding: clamp(12px, 1.6vh, 18px) 20px;
   }
 
-  /* A. Desktop Navigation Header Proportions */
-  body[data-color] .nav-header {
-    padding: clamp(8px, 1.1vh, 12px) clamp(16px, 2vw, 22px);
-    margin-bottom: clamp(12px, 1.8vh, 20px);
+  /* A. Desktop Corner Branding & Compact Utility Bar */
+  body[data-color] .game-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+    margin-bottom: clamp(10px, 1.5vh, 16px);
     gap: 16px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
 
-  body[data-color] .brand-link {
-    gap: 10px;
+  body[data-color] .corner-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
     min-width: 0;
+    flex-shrink: 0;
   }
 
-  body[data-color] .brand-logo-icon {
-    width: 38px;
-    height: 38px;
-    font-size: 20px;
+  body[data-color] .corner-brand .brand-logo-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 17px;
     border-radius: var(--radius-sm);
+    box-shadow: 0 3px 8px rgba(14, 165, 233, 0.24);
     flex-shrink: 0;
   }
 
-  body[data-color] .brand-title {
-    font-size: clamp(1.125rem, 1.35vw, 1.3rem);
+  body[data-color] .corner-brand .brand-title {
+    font-size: clamp(1.02rem, 1.25vw, 1.18rem);
     white-space: nowrap;
-  }
-
-  body[data-color] .nav-actions {
-    gap: 10px;
-    flex-shrink: 0;
-  }
-
-  body[data-color] .nav-actions .btn-soft,
-  body[data-color] .nav-actions .badge {
-    min-height: 36px;
-    padding: 6px 14px;
-    font-size: 0.8125rem;
     line-height: 1.2;
   }
 
-  body[data-color] .nav-actions .btn-icon {
-    width: 36px;
-    height: 36px;
+  body[data-color] .game-utility-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  body[data-color] .game-utility-bar .btn-soft,
+  body[data-color] .game-utility-bar .badge {
+    min-height: 32px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+
+  body[data-color] .game-utility-bar .btn-icon {
+    width: 32px;
+    height: 32px;
     padding: 0;
-    font-size: 1rem;
+    font-size: 0.95rem;
     border-radius: var(--radius-sm);
   }
 
@@ -1447,40 +1462,50 @@ body > .piece-417db {
     padding: clamp(8px, 2vw, 14px) clamp(6px, 2vw, 14px);
   }
 
-  /* A. Mobile Navigation Header */
-  body[data-color] .nav-header {
+  /* A. Mobile Corner Branding & Utility Bar */
+  body[data-color] .game-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     flex-wrap: wrap;
     gap: 6px 10px;
-    padding: 8px 12px;
+    padding: 0;
     margin-bottom: 10px;
-    border-radius: var(--radius-md);
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
 
-  body[data-color] .brand-link {
+  body[data-color] .corner-brand {
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
     min-width: 0;
   }
 
-  body[data-color] .brand-logo-icon {
-    width: 30px;
-    height: 30px;
-    font-size: 16px;
+  body[data-color] .corner-brand .brand-logo-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
     border-radius: var(--radius-sm);
+    box-shadow: 0 3px 8px rgba(14, 165, 233, 0.24);
     flex-shrink: 0;
   }
 
-  body[data-color] .brand-title {
-    font-size: clamp(0.95rem, 3.8vw, 1.15rem);
+  body[data-color] .corner-brand .brand-title {
+    font-size: clamp(0.95rem, 3.6vw, 1.1rem);
     white-space: nowrap;
   }
 
-  body[data-color] .nav-actions {
+  body[data-color] .game-utility-bar {
+    display: flex;
+    align-items: center;
     gap: 6px;
     flex-wrap: wrap;
     min-width: 0;
   }
 
-  body[data-color] .nav-actions .btn-soft {
+  body[data-color] .game-utility-bar .btn-soft {
     padding: 4px 9px;
     font-size: 0.75rem;
     min-height: 30px;
@@ -1495,7 +1520,7 @@ body > .piece-417db {
     white-space: nowrap;
   }
 
-  body[data-color] .nav-actions .badge {
+  body[data-color] .game-utility-bar .badge {
     padding: 4px 9px;
     font-size: 0.7rem;
     min-height: 30px;
@@ -1504,7 +1529,7 @@ body > .piece-417db {
     align-items: center;
   }
 
-  body[data-color] .nav-actions .btn-icon {
+  body[data-color] .game-utility-bar .btn-icon {
     width: 30px;
     height: 30px;
     padding: 0;
@@ -1745,11 +1770,11 @@ body > .piece-417db {
 }
 
 @media (max-width: 540px) {
-  body[data-color] .nav-header {
-    padding: 8px 10px;
+  body[data-color] .game-top-bar {
+    padding: 0;
   }
 
-  body[data-color] .nav-actions {
+  body[data-color] .game-utility-bar {
     width: 100%;
     gap: 6px;
   }
