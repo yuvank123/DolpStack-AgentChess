@@ -14,8 +14,16 @@
                 </div>
 
                 <div class="game-utility-bar">
-                    <button type="button" class="btn-icon" id="soundToggleBtn" title="Toggle Sound FX">
-                        🔊
+                    <button
+                        type="button"
+                        class="sound-toggle-btn is-enabled"
+                        id="soundToggleBtn"
+                        aria-pressed="true"
+                        aria-label="Sound On. Click to mute sound effects"
+                        title="Sound On (click to mute)"
+                    >
+                        <span class="sound-toggle-icon" id="soundToggleIcon" aria-hidden="true">🔊</span>
+                        <span class="sound-toggle-text" id="soundToggleLabel">Sound On</span>
                     </button>
                 </div>
             </header>

@@ -723,25 +723,67 @@ h4 {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    flex-wrap: wrap;
+    flex-shrink: 0;
     gap: 8px;
     min-width: 0;
   }
 
-  body[data-color] .game-utility-bar .btn-soft,
-  body[data-color] .game-utility-bar .badge {
-    min-height: 32px;
-    padding: 5px 12px;
-    font-size: 0.78rem;
+  body[data-color] .sound-toggle-btn {
+    font-family: var(--font-family);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 112px;
+    min-height: 36px;
+    padding: 6px 13px;
+    border-radius: var(--radius-full);
+    background: var(--pure-white);
+    border: 1.5px solid var(--sky-300);
+    color: var(--sky-700);
+    font-size: 0.8rem;
+    font-weight: 700;
     line-height: 1.2;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+    user-select: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
   }
 
-  body[data-color] .game-utility-bar .btn-icon {
-    width: 32px;
-    height: 32px;
-    padding: 0;
+  body[data-color] .sound-toggle-btn:hover {
+    background: var(--sky-50);
+    border-color: var(--sky-400);
+    color: var(--sky-800);
+    transform: translateY(-1px);
+  }
+
+  body[data-color] .sound-toggle-btn:active {
+    transform: translateY(0);
+  }
+
+  body[data-color] .sound-toggle-btn:focus-visible {
+    outline: 2px solid var(--sky-500);
+    outline-offset: 2px;
+  }
+
+  body[data-color] .sound-toggle-btn.is-muted {
+    background: var(--sky-50);
+    border-color: var(--border-medium);
+    border-style: dashed;
+    color: var(--text-muted);
+    box-shadow: none;
+  }
+
+  body[data-color] .sound-toggle-btn.is-muted:hover {
+    background: var(--pure-white);
+    border-color: var(--sky-300);
+    color: var(--sky-700);
+  }
+
+  body[data-color] .sound-toggle-icon {
     font-size: 0.95rem;
-    border-radius: var(--radius-sm);
+    line-height: 1;
   }
 
   /* Responsive Desktop Grid & Sidebar Column */
@@ -1577,42 +1619,51 @@ body > .piece-417db {
   body[data-color] .game-utility-bar {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
     gap: 6px;
-    flex-wrap: wrap;
     min-width: 0;
   }
 
-  body[data-color] .game-utility-bar .btn-soft {
-    padding: 4px 9px;
-    font-size: 0.75rem;
-    min-height: 30px;
-    line-height: 1.2;
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  body[data-color] #roomCodeDisplay {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  body[data-color] .game-utility-bar .badge {
-    padding: 4px 9px;
-    font-size: 0.7rem;
-    min-height: 30px;
-    line-height: 1.2;
+  body[data-color] .sound-toggle-btn {
+    font-family: var(--font-family);
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 102px;
+    min-height: 38px;
+    padding: 6px 11px;
+    border-radius: var(--radius-full);
+    background: var(--pure-white);
+    border: 1.5px solid var(--sky-300);
+    color: var(--sky-700);
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+    user-select: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
 
-  body[data-color] .game-utility-bar .btn-icon {
-    width: 30px;
-    height: 30px;
-    padding: 0;
+  body[data-color] .sound-toggle-btn:focus-visible {
+    outline: 2px solid var(--sky-500);
+    outline-offset: 2px;
+  }
+
+  body[data-color] .sound-toggle-btn.is-muted {
+    background: var(--sky-50);
+    border-color: var(--border-medium);
+    border-style: dashed;
+    color: var(--text-muted);
+    box-shadow: none;
+  }
+
+  body[data-color] .sound-toggle-icon {
     font-size: 0.9rem;
-    border-radius: var(--radius-sm);
-    flex-shrink: 0;
+    line-height: 1;
   }
 
   /* Single-column natural vertical layout */

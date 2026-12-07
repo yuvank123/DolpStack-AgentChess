@@ -52,7 +52,23 @@
     }
 
     private updateBtn(): void {
-      $('#soundToggleBtn').text(this.enabled ? '🔊' : '🔇');
+      const $btn = $('#soundToggleBtn');
+      const $icon = $('#soundToggleIcon');
+      const $label = $('#soundToggleLabel');
+
+      if ($icon.length && $label.length) {
+        $icon.text(this.enabled ? '🔊' : '🔇');
+        $label.text(this.enabled ? 'Sound On' : 'Muted');
+      } else {
+        $btn.text(this.enabled ? '🔊 Sound On' : '🔇 Muted');
+      }
+
+      $btn
+        .toggleClass('is-muted', !this.enabled)
+        .toggleClass('is-enabled', this.enabled)
+        .attr('aria-pressed', this.enabled ? 'true' : 'false')
+        .attr('aria-label', this.enabled ? 'Sound On. Click to mute sound effects' : 'Sound Muted. Click to enable sound effects')
+        .attr('title', this.enabled ? 'Sound On (click to mute)' : 'Sound Muted (click to unmute)');
     }
 
     private initCtx(): AudioContext | null {
@@ -669,7 +685,11 @@
 
   function isGuidanceOrFlipControl(target: EventTarget | null): boolean {
     if (!(target instanceof Element)) return false;
-    return Boolean(target.closest('#guidanceToggleRow') || target.closest('#flipBoardBtn'));
+    return Boolean(
+      target.closest('#guidanceToggleRow') ||
+      target.closest('#flipBoardBtn') ||
+      target.closest('#soundToggleBtn')
+    );
   }
 
   function findTouchById(list: TouchList, id: number | null): Touch | null {
