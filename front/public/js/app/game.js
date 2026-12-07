@@ -13,6 +13,7 @@
     let board = null;
     let isDraggingPiece = false;
     let isCancellingTouch = false;
+    let lastMove;
     class SoundFX {
         constructor() {
             this.ctx = null;
@@ -233,10 +234,11 @@
         $container.scrollTop($container.prop('scrollHeight'));
     }
     function highlightLastMove(move) {
+        lastMove = move && move.from && move.to ? { from: move.from, to: move.to } : undefined;
         $('#myBoard .square-55d63').removeClass('last-move-source last-move-target');
-        if (move && move.from && move.to) {
-            $('#myBoard .square-' + move.from).addClass('last-move-source');
-            $('#myBoard .square-' + move.to).addClass('last-move-target');
+        if (lastMove) {
+            $('#myBoard .square-' + lastMove.from).addClass('last-move-source');
+            $('#myBoard .square-' + lastMove.to).addClass('last-move-target');
         }
     }
     function onDragStart(_source, piece) {
@@ -362,8 +364,60 @@
         }
         $('#gameOverModal').addClass('open');
     }
+    const MAX_DESKTOP_BOARD_SIZE = 640;
+    const MIN_DESKTOP_BOARD_SIZE = 440;
+    const desktopLayoutQuery = window.matchMedia('(min-width: 861px)');
+    const appWrapperEl = document.querySelector('.app-wrapper');
+    const navHeaderEl = document.querySelector('.nav-header');
+    const boardArenaEl = document.querySelector('.board-arena');
+    const opponentStripEl = document.getElementById('opponentStrip');
+    const playerStripEl = document.getElementById('playerStrip');
+    const appFooterEl = document.querySelector('.app-footer');
+    const boardEl = document.getElementById('myBoard');
+    let appliedDesktopBoardSize = null;
+    function outerVerticalFootprint(el, includeTopMargin = true) {
+        if (!el)
+            return 0;
+        const style = window.getComputedStyle(el);
+        const marginTop = includeTopMargin ? (parseFloat(style.marginTop) || 0) : 0;
+        const marginBottom = parseFloat(style.marginBottom) || 0;
+        return el.getBoundingClientRect().height + marginTop + marginBottom;
+    }
+    function updateDesktopBoardSizing() {
+        if (!boardArenaEl)
+            return;
+        if (!desktopLayoutQuery.matches) {
+            if (appliedDesktopBoardSize !== null) {
+                boardArenaEl.style.removeProperty('--board-max-size');
+                appliedDesktopBoardSize = null;
+            }
+            return;
+        }
+        const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+        const availableWidth = boardArenaEl.clientWidth;
+        if (viewportHeight <= 0 || availableWidth <= 0)
+            return;
+        const wrapperStyle = appWrapperEl ? window.getComputedStyle(appWrapperEl) : null;
+        const wrapperPadY = wrapperStyle
+            ? (parseFloat(wrapperStyle.paddingTop) || 0) + (parseFloat(wrapperStyle.paddingBottom) || 0)
+            : 0;
+        const nonBoardHeight = wrapperPadY +
+            outerVerticalFootprint(navHeaderEl) +
+            outerVerticalFootprint(opponentStripEl) +
+            outerVerticalFootprint(playerStripEl) +
+            outerVerticalFootprint(appFooterEl, false);
+        const availableHeight = viewportHeight - nonBoardHeight - 2;
+        const heightConstrainedSize = Math.max(MIN_DESKTOP_BOARD_SIZE, Math.min(availableHeight, MAX_DESKTOP_BOARD_SIZE));
+        const nextSize = Math.floor(Math.min(availableWidth, heightConstrainedSize, MAX_DESKTOP_BOARD_SIZE));
+        if (nextSize > 0 && nextSize !== appliedDesktopBoardSize) {
+            appliedDesktopBoardSize = nextSize;
+            boardArenaEl.style.setProperty('--board-max-size', `${nextSize}px`);
+        }
+    }
+    updateDesktopBoardSizing();
     board = Chessboard('myBoard', {
         draggable: true,
+        dragThrottleRate: 8,
         position: 'start',
         onDragStart,
         onDrop,
@@ -371,7 +425,11 @@
         onSnapbackEnd,
         pieceTheme: '/public/img/chesspieces/wikipedia/{piece}.png',
     });
-    const boardEl = document.getElementById('myBoard');
+    function onBoardTouchStart(e) {
+        if (isDraggingPiece && e.cancelable) {
+            e.preventDefault();
+        }
+    }
     function onBoardTouchMove(e) {
         if (isDraggingPiece && e.cancelable) {
             e.preventDefault();
@@ -393,29 +451,70 @@
         }
     }
     if (boardEl) {
+        boardEl.addEventListener('touchstart', onBoardTouchStart, { passive: false });
         boardEl.addEventListener('touchmove', onBoardTouchMove, { passive: false });
     }
     window.addEventListener('touchend', clearDragState);
     window.addEventListener('mouseup', clearDragState);
     window.addEventListener('touchcancel', onTouchCancel);
+    let lastBoardWidth = boardEl ? boardEl.clientWidth : 0;
+    let resizeRafId = null;
+    function performBoardResize() {
+        resizeRafId = null;
+        if (isDraggingPiece) {
+            return;
+        }
+        updateDesktopBoardSizing();
+        if (!board || typeof board.resize !== 'function' || !boardEl) {
+            return;
+        }
+        const currentWidth = boardEl.clientWidth;
+        if (currentWidth <= 0 || currentWidth === lastBoardWidth) {
+            return;
+        }
+        lastBoardWidth = currentWidth;
+        board.resize();
+        if (lastMove) {
+            highlightLastMove(lastMove);
+        }
+    }
+    function scheduleBoardResize() {
+        if (resizeRafId !== null)
+            return;
+        resizeRafId = window.requestAnimationFrame(performBoardResize);
+    }
+    let layoutObserver = null;
+    if (typeof ResizeObserver !== 'undefined') {
+        layoutObserver = new ResizeObserver(scheduleBoardResize);
+        [boardArenaEl, navHeaderEl, opponentStripEl, playerStripEl, appFooterEl].forEach((el) => {
+            if (el)
+                layoutObserver === null || layoutObserver === void 0 ? void 0 : layoutObserver.observe(el);
+        });
+    }
     function cleanupTouchListeners() {
         if (boardEl) {
+            boardEl.removeEventListener('touchstart', onBoardTouchStart);
             boardEl.removeEventListener('touchmove', onBoardTouchMove);
         }
         window.removeEventListener('touchend', clearDragState);
         window.removeEventListener('mouseup', clearDragState);
         window.removeEventListener('touchcancel', onTouchCancel);
+        window.removeEventListener('resize', scheduleBoardResize);
+        if (layoutObserver) {
+            layoutObserver.disconnect();
+            layoutObserver = null;
+        }
+        if (resizeRafId !== null) {
+            window.cancelAnimationFrame(resizeRafId);
+            resizeRafId = null;
+        }
     }
     window.addEventListener('pagehide', cleanupTouchListeners, { once: true });
     if (playerColor === 'black') {
         board.flip();
     }
     updateStatus();
-    window.addEventListener('resize', () => {
-        if (board && typeof board.resize === 'function') {
-            board.resize();
-        }
-    });
+    window.addEventListener('resize', scheduleBoardResize);
     socket.on('newMove', (move) => {
         const isCapture = !!game.get(move.to);
         game.move(move);
@@ -461,6 +560,9 @@
     });
     $('#flipBoardBtn').on('click', () => {
         board.flip();
+        if (lastMove) {
+            highlightLastMove(lastMove);
+        }
         showToast('Flipped board view 🔄');
     });
     $('#copyRoomBtn, #copyShareLinkBtn').on('click', () => {
