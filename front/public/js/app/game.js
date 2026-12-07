@@ -18,6 +18,7 @@
     let guidanceStyle = safeGet(GUIDANCE_STYLE_KEY) === 'tiles' ? 'tiles' : 'dots';
     let selectedSquare = null;
     let legalTargetSquares = [];
+    let legalCaptureSquares = [];
     let activePress = null;
     let lastTouchTimestamp = 0;
     const TAP_MOVE_THRESHOLD_PX = 8;
@@ -259,36 +260,78 @@
     }
     function getLegalTargetsForSquare(square) {
         const moves = game.moves({ square, verbose: true });
-        const seen = new Set();
-        const targets = [];
+        const captureSet = new Set();
+        const moveSet = new Set();
         for (const move of moves) {
-            if (!seen.has(move.to)) {
-                seen.add(move.to);
-                targets.push(move.to);
+            const isCapture = Boolean(move.captured) ||
+                (typeof move.flags === 'string' && (move.flags.includes('c') || move.flags.includes('e')));
+            if (isCapture) {
+                captureSet.add(move.to);
+            }
+            else {
+                moveSet.add(move.to);
             }
         }
-        return targets;
+        const captures = Array.from(captureSet);
+        const nonCaptures = [];
+        moveSet.forEach((sq) => {
+            if (!captureSet.has(sq)) {
+                nonCaptures.push(sq);
+            }
+        });
+        return { moves: nonCaptures, captures };
     }
     function renderSelectionAndLegalMoves() {
-        $('#myBoard .square-55d63').removeClass('selected-square legal-move-dest');
+        $('#myBoard .square-55d63').removeClass('selected-square legal-move-dest legal-capture');
         if (!selectedSquare)
             return;
         $('#myBoard .square-' + selectedSquare).addClass('selected-square');
         for (const targetSq of legalTargetSquares) {
             $('#myBoard .square-' + targetSq).addClass('legal-move-dest');
         }
+        for (const captureSq of legalCaptureSquares) {
+            $('#myBoard .square-' + captureSq).addClass('legal-capture');
+        }
     }
     function clearSelection() {
-        if (!selectedSquare && legalTargetSquares.length === 0)
+        if (!selectedSquare && legalTargetSquares.length === 0 && legalCaptureSquares.length === 0)
             return;
         selectedSquare = null;
         legalTargetSquares = [];
+        legalCaptureSquares = [];
         renderSelectionAndLegalMoves();
     }
     function selectSquare(square) {
         selectedSquare = square;
-        legalTargetSquares = getLegalTargetsForSquare(square);
+        const targets = getLegalTargetsForSquare(square);
+        legalTargetSquares = targets.moves;
+        legalCaptureSquares = targets.captures;
         renderSelectionAndLegalMoves();
+    }
+    function getCheckedKingSquare() {
+        if (gameOver || game.game_over() || !game.in_check() || game.in_checkmate()) {
+            return null;
+        }
+        const checkedColor = game.turn();
+        const boardState = game.board();
+        const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+        for (let rankIdx = 0; rankIdx < boardState.length; rankIdx++) {
+            const row = boardState[rankIdx];
+            for (let fileIdx = 0; fileIdx < row.length; fileIdx++) {
+                const piece = row[fileIdx];
+                if (piece && piece.type === 'k' && piece.color === checkedColor) {
+                    return files[fileIdx] + String(8 - rankIdx);
+                }
+            }
+        }
+        return null;
+    }
+    function renderCheckHighlight() {
+        $('#myBoard .square-55d63').removeClass('king-in-check');
+        const checkedKingSquare = getCheckedKingSquare();
+        if (checkedKingSquare) {
+            $('#myBoard .square-' + checkedKingSquare).addClass('king-in-check');
+        }
     }
     function handleSquareTap(square) {
         if (!canInteractWithPiece(square)) {
@@ -348,6 +391,7 @@
     function onSnapEnd() {
         isDraggingPiece = false;
         board.position(game.fen());
+        renderCheckHighlight();
     }
     function onSnapbackEnd() {
         isDraggingPiece = false;
@@ -402,6 +446,7 @@
                 $('#turnIndicatorBadge').text('Opponent Turn ⏳').attr('class', 'badge badge-white');
             }
         }
+        renderCheckHighlight();
     }
     function describe(over) {
         const winner = over.result === 'white_win' ? 'White' : over.result === 'black_win' ? 'Black' : '';
@@ -684,6 +729,7 @@
             highlightLastMove(lastMove);
         }
         renderSelectionAndLegalMoves();
+        renderCheckHighlight();
     }
     function scheduleBoardResize() {
         if (resizeRafId !== null)
@@ -779,6 +825,7 @@
             highlightLastMove(lastMove);
         }
         renderSelectionAndLegalMoves();
+        renderCheckHighlight();
         showToast('Flipped board view 🔄');
     });
     $('#guidanceDotsBtn').on('click', () => {

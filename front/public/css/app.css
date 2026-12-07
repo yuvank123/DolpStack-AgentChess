@@ -974,12 +974,14 @@ h4 {
   background-color: rgba(125, 211, 252, 0.65) !important;
 }
 
-/* Selected Square & Legal Move Indicators */
-#myBoard .square-55d63.selected-square {
-  background-color: rgba(186, 230, 253, 0.85) !important;
-  box-shadow: inset 0 0 0 3px var(--sky-600) !important;
-}
-
+/* Selected Square, Legal Move, Capture & Check Indicators
+ * Visual priority order (highest to lowest):
+ * 1. King in check (.king-in-check)
+ * 2. Capture destination (.legal-capture)
+ * 3. Selected square (.selected-square)
+ * 4. Normal legal destination (.legal-move-dest)
+ * 5. Last-move highlighting (.last-move-source / .last-move-target)
+ */
 #myBoard.guidance-dots .square-55d63.legal-move-dest::after {
   content: '';
   position: absolute;
@@ -1003,6 +1005,57 @@ h4 {
 #myBoard.guidance-tiles .square-55d63.black-3c85d.legal-move-dest {
   background-color: #4ade80 !important;
   box-shadow: inset 0 0 0 2px rgba(21, 128, 61, 0.5) !important;
+}
+
+#myBoard .square-55d63.selected-square,
+#myBoard.guidance-dots .square-55d63.selected-square,
+#myBoard.guidance-tiles .square-55d63.selected-square {
+  background-color: rgba(186, 230, 253, 0.85) !important;
+  box-shadow: inset 0 0 0 3px var(--sky-600) !important;
+}
+
+#myBoard.guidance-dots .square-55d63.white-1e1d7.legal-capture,
+#myBoard.guidance-tiles .square-55d63.white-1e1d7.legal-capture {
+  background-color: #fef08a !important;
+  box-shadow: inset 0 0 0 2px rgba(220, 38, 38, 0.78) !important;
+}
+
+#myBoard.guidance-dots .square-55d63.black-3c85d.legal-capture,
+#myBoard.guidance-tiles .square-55d63.black-3c85d.legal-capture {
+  background-color: #fde047 !important;
+  box-shadow: inset 0 0 0 2px rgba(185, 28, 28, 0.85) !important;
+}
+
+#myBoard.guidance-dots .square-55d63.legal-capture::after,
+#myBoard.guidance-tiles .square-55d63.legal-capture::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 84%;
+  height: 84%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: transparent;
+  border: 3px solid rgba(220, 38, 38, 0.88);
+  box-shadow: 0 0 0 1px rgba(254, 249, 195, 0.7);
+  pointer-events: none;
+  z-index: 2;
+}
+
+#myBoard .square-55d63.king-in-check,
+#myBoard.guidance-dots .square-55d63.white-1e1d7.king-in-check,
+#myBoard.guidance-dots .square-55d63.black-3c85d.king-in-check,
+#myBoard.guidance-tiles .square-55d63.white-1e1d7.king-in-check,
+#myBoard.guidance-tiles .square-55d63.black-3c85d.king-in-check {
+  background: radial-gradient(
+    circle at center,
+    rgba(254, 202, 202, 0.96) 28%,
+    rgba(239, 68, 68, 0.92) 72%,
+    rgba(185, 28, 28, 0.98) 100%
+  ) !important;
+  background-color: #ef4444 !important;
+  box-shadow: inset 0 0 0 3px #b91c1c, inset 0 0 12px rgba(153, 27, 27, 0.65) !important;
 }
 
 /* Floating dragged / animated piece appended to <body> by chessboard.js */

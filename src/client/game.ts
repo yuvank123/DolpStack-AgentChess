@@ -19,6 +19,7 @@
   let guidanceStyle: GuidanceStyle = safeGet(GUIDANCE_STYLE_KEY) === 'tiles' ? 'tiles' : 'dots';
   let selectedSquare: string | null = null;
   let legalTargetSquares: string[] = [];
+  let legalCaptureSquares: string[] = [];
 
   interface PressOrigin {
     square: string;
@@ -291,39 +292,95 @@
     return piece.color === myColor && game.turn() === myColor;
   }
 
-  function getLegalTargetsForSquare(square: string): string[] {
-    const moves = game.moves({ square, verbose: true }) as Array<{ to: string }>;
-    const seen = new Set<string>();
-    const targets: string[] = [];
+  interface LegalMoveTargets {
+    moves: string[];
+    captures: string[];
+  }
+
+  function getLegalTargetsForSquare(square: string): LegalMoveTargets {
+    const moves = game.moves({ square, verbose: true }) as Array<{
+      to: string;
+      captured?: string;
+      flags?: string;
+    }>;
+    const captureSet = new Set<string>();
+    const moveSet = new Set<string>();
+
     for (const move of moves) {
-      if (!seen.has(move.to)) {
-        seen.add(move.to);
-        targets.push(move.to);
+      const isCapture =
+        Boolean(move.captured) ||
+        (typeof move.flags === 'string' && (move.flags.includes('c') || move.flags.includes('e')));
+      if (isCapture) {
+        captureSet.add(move.to);
+      } else {
+        moveSet.add(move.to);
       }
     }
-    return targets;
+
+    const captures = Array.from(captureSet);
+    const nonCaptures: string[] = [];
+    moveSet.forEach((sq) => {
+      if (!captureSet.has(sq)) {
+        nonCaptures.push(sq);
+      }
+    });
+
+    return { moves: nonCaptures, captures };
   }
 
   function renderSelectionAndLegalMoves(): void {
-    $('#myBoard .square-55d63').removeClass('selected-square legal-move-dest');
+    $('#myBoard .square-55d63').removeClass('selected-square legal-move-dest legal-capture');
     if (!selectedSquare) return;
     $('#myBoard .square-' + selectedSquare).addClass('selected-square');
     for (const targetSq of legalTargetSquares) {
       $('#myBoard .square-' + targetSq).addClass('legal-move-dest');
     }
+    for (const captureSq of legalCaptureSquares) {
+      $('#myBoard .square-' + captureSq).addClass('legal-capture');
+    }
   }
 
   function clearSelection(): void {
-    if (!selectedSquare && legalTargetSquares.length === 0) return;
+    if (!selectedSquare && legalTargetSquares.length === 0 && legalCaptureSquares.length === 0) return;
     selectedSquare = null;
     legalTargetSquares = [];
+    legalCaptureSquares = [];
     renderSelectionAndLegalMoves();
   }
 
   function selectSquare(square: string): void {
     selectedSquare = square;
-    legalTargetSquares = getLegalTargetsForSquare(square);
+    const targets = getLegalTargetsForSquare(square);
+    legalTargetSquares = targets.moves;
+    legalCaptureSquares = targets.captures;
     renderSelectionAndLegalMoves();
+  }
+
+  function getCheckedKingSquare(): string | null {
+    if (gameOver || game.game_over() || !game.in_check() || game.in_checkmate()) {
+      return null;
+    }
+    const checkedColor = game.turn();
+    const boardState = game.board() as Array<Array<{ type: string; color: string } | null>>;
+    const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    for (let rankIdx = 0; rankIdx < boardState.length; rankIdx++) {
+      const row = boardState[rankIdx];
+      for (let fileIdx = 0; fileIdx < row.length; fileIdx++) {
+        const piece = row[fileIdx];
+        if (piece && piece.type === 'k' && piece.color === checkedColor) {
+          return files[fileIdx] + String(8 - rankIdx);
+        }
+      }
+    }
+    return null;
+  }
+
+  function renderCheckHighlight(): void {
+    $('#myBoard .square-55d63').removeClass('king-in-check');
+    const checkedKingSquare = getCheckedKingSquare();
+    if (checkedKingSquare) {
+      $('#myBoard .square-' + checkedKingSquare).addClass('king-in-check');
+    }
   }
 
   function handleSquareTap(square: string): void {
@@ -388,6 +445,7 @@
   function onSnapEnd() {
     isDraggingPiece = false;
     board.position(game.fen());
+    renderCheckHighlight();
   }
 
   function onSnapbackEnd() {
@@ -440,6 +498,8 @@
         $('#turnIndicatorBadge').text('Opponent Turn ⏳').attr('class', 'badge badge-white');
       }
     }
+
+    renderCheckHighlight();
   }
 
   function describe(over: { result: string; termination: string }): string {
@@ -737,6 +797,7 @@
       highlightLastMove(lastMove);
     }
     renderSelectionAndLegalMoves();
+    renderCheckHighlight();
   }
 
   function scheduleBoardResize(): void {
@@ -850,6 +911,7 @@
       highlightLastMove(lastMove);
     }
     renderSelectionAndLegalMoves();
+    renderCheckHighlight();
     showToast('Flipped board view 🔄');
   });
 
