@@ -2135,3 +2135,102 @@ body > .piece-417db {
     font-size: 0.8rem;
   }
 }
+
+/* ==========================================================================
+   Mobile & Tablet Homepage Navigation Responsiveness (<= 768px)
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  body:not([data-color]) .app-wrapper {
+    padding: 16px 14px;
+  }
+
+  body:not([data-color]) .nav-header {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+    border-radius: var(--radius-md);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body:not([data-color]) .nav-header .brand-link {
+    gap: 9px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body:not([data-color]) .nav-header .brand-logo-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+  }
+
+  body:not([data-color]) .nav-header .brand-title {
+    font-size: clamp(1.02rem, 3.8vw, 1.2rem);
+    white-space: nowrap;
+  }
+
+  body:not([data-color]) .nav-header .nav-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body:not([data-color]) .nav-header .nav-actions .badge {
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  body:not([data-color]) .nav-header .nav-actions .badge-live .pulse-dot {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  body:not([data-color]) .app-wrapper {
+    padding: 12px 10px;
+  }
+
+  body:not([data-color]) .nav-header {
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    gap: 8px 10px;
+  }
+
+  body:not([data-color]) .nav-header .brand-logo-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+
+  body:not([data-color]) .nav-header .nav-actions {
+    width: 100%;
+    gap: 6px;
+  }
+
+  body:not([data-color]) .nav-header .nav-actions .badge {
+    padding: 4px 9px;
+    font-size: 0.68rem;
+    letter-spacing: 0.015em;
+  }
+}
+
+@media (max-width: 375px) {
+  body:not([data-color]) .nav-header .nav-actions .badge {
+    padding: 4px 8px;
+    font-size: 0.64rem;
+    gap: 5px;
+  }
+}
