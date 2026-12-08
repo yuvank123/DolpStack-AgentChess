@@ -79,8 +79,6 @@
   --toast-bg: #0f172a;
   --toast-text: #ffffff;
   --toast-border: transparent;
-  --select-popup-bg: #ffffff;
-  --select-popup-text: #0f172a;
 
   --live-bg: #ecfdf5;
   --live-text: #059669;
@@ -202,8 +200,6 @@
   --toast-bg: #2a241f;
   --toast-text: #f5f5f5;
   --toast-border: #4a3b2e;
-  --select-popup-bg: #1c1c1c;
-  --select-popup-text: #f5f5f5;
 
   --live-bg: rgba(16, 185, 129, 0.14);
   --live-text: #6ee7b7;
@@ -2383,6 +2379,13 @@ body > .piece-417db {
   }
 }
 
+@media (max-width: 400px) {
+  body[data-color] .theme-dropdown-compact .theme-menu {
+    left: 0;
+    right: auto;
+  }
+}
+
 @media (max-width: 359px) {
   .game-sidebar .sidebar-actions {
     flex-direction: column;
@@ -2587,6 +2590,8 @@ body > .piece-417db {
   body:not([data-color]) .nav-header .nav-actions {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
+    flex: 1 1 auto;
     flex-wrap: wrap;
     gap: 6px 8px;
     min-width: 0;
@@ -2626,6 +2631,7 @@ body > .piece-417db {
 
   body:not([data-color]) .nav-header .nav-actions {
     width: 100%;
+    justify-content: flex-start;
     gap: 6px;
   }
 
