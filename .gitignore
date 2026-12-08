@@ -5,3 +5,6 @@ exports/
 *.log
 .DS_Store
 secrets/
+
+# Local phase investigation and testing reports
+PHASE_*.md
