@@ -12,7 +12,58 @@
                     <div class="brand-title">DolpBrain <span>Chess</span></div>
                 </a>
                 <div class="nav-actions">
-                    <span class="badge badge-sky">Sky Blue & White</span>
+                    <div class="theme-dropdown" data-theme-dropdown>
+                        <button
+                            type="button"
+                            class="badge badge-sky theme-trigger"
+                            id="themeMenuBtn"
+                            aria-haspopup="listbox"
+                            aria-expanded="false"
+                            aria-label="Color theme"
+                            aria-controls="themeMenuList"
+                        >
+                            <span class="theme-trigger-swatch" data-swatch="sky-blue-white" aria-hidden="true"></span>
+                            <span class="theme-trigger-label">Sky Blue &amp; White</span>
+                            <span class="theme-trigger-chevron" aria-hidden="true">▾</span>
+                        </button>
+                        <div
+                            class="theme-menu"
+                            id="themeMenuList"
+                            role="listbox"
+                            aria-label="Choose color theme"
+                            tabindex="-1"
+                            hidden
+                        >
+                            <button
+                                type="button"
+                                class="theme-option is-selected"
+                                role="option"
+                                data-theme-value="sky-blue-white"
+                                aria-selected="true"
+                            >
+                                <span class="theme-option-swatch theme-swatch-sky" aria-hidden="true"></span>
+                                <span class="theme-option-text">
+                                    <span class="theme-option-name">Sky Blue &amp; White</span>
+                                    <span class="theme-option-desc">Bright &amp; playful</span>
+                                </span>
+                                <span class="theme-option-check" aria-hidden="true">✓</span>
+                            </button>
+                            <button
+                                type="button"
+                                class="theme-option"
+                                role="option"
+                                data-theme-value="black-brown-white"
+                                aria-selected="false"
+                            >
+                                <span class="theme-option-swatch theme-swatch-brown" aria-hidden="true"></span>
+                                <span class="theme-option-text">
+                                    <span class="theme-option-name">Black, Brown &amp; White</span>
+                                    <span class="theme-option-desc">Dark charcoal &amp; walnut</span>
+                                </span>
+                                <span class="theme-option-check" aria-hidden="true">✓</span>
+                            </button>
+                        </div>
+                    </div>
                     <span class="badge badge-live">
                         <span class="pulse-dot"></span>
                         Live Multiplayer

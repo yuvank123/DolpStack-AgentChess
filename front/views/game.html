@@ -14,6 +14,59 @@
                 </div>
 
                 <div class="game-utility-bar">
+                    <div class="theme-dropdown theme-dropdown-compact" data-theme-dropdown>
+                        <button
+                            type="button"
+                            class="theme-trigger"
+                            id="themeMenuBtn"
+                            aria-haspopup="listbox"
+                            aria-expanded="false"
+                            aria-label="Color theme"
+                            aria-controls="themeMenuList"
+                            title="Switch color theme"
+                        >
+                            <span class="theme-trigger-swatch" data-swatch="sky-blue-white" aria-hidden="true"></span>
+                            <span class="theme-trigger-label">Sky Blue &amp; White</span>
+                            <span class="theme-trigger-chevron" aria-hidden="true">▾</span>
+                        </button>
+                        <div
+                            class="theme-menu"
+                            id="themeMenuList"
+                            role="listbox"
+                            aria-label="Choose color theme"
+                            tabindex="-1"
+                            hidden
+                        >
+                            <button
+                                type="button"
+                                class="theme-option is-selected"
+                                role="option"
+                                data-theme-value="sky-blue-white"
+                                aria-selected="true"
+                            >
+                                <span class="theme-option-swatch theme-swatch-sky" aria-hidden="true"></span>
+                                <span class="theme-option-text">
+                                    <span class="theme-option-name">Sky Blue &amp; White</span>
+                                    <span class="theme-option-desc">Bright &amp; playful</span>
+                                </span>
+                                <span class="theme-option-check" aria-hidden="true">✓</span>
+                            </button>
+                            <button
+                                type="button"
+                                class="theme-option"
+                                role="option"
+                                data-theme-value="black-brown-white"
+                                aria-selected="false"
+                            >
+                                <span class="theme-option-swatch theme-swatch-brown" aria-hidden="true"></span>
+                                <span class="theme-option-text">
+                                    <span class="theme-option-name">Black, Brown &amp; White</span>
+                                    <span class="theme-option-desc">Dark charcoal &amp; walnut</span>
+                                </span>
+                                <span class="theme-option-check" aria-hidden="true">✓</span>
+                            </button>
+                        </div>
+                    </div>
                     <button
                         type="button"
                         class="sound-toggle-btn is-enabled"
@@ -168,12 +221,26 @@
                 <h2 class="modal-title" id="modalTitle">Game Over</h2>
                 <p class="modal-description" id="modalDescription">Checkmate, White wins.</p>
                 <div class="modal-buttons">
-                    <a href="/" class="btn btn-primary">
+                    <a href="/" class="btn btn-primary" id="modalPlayAgainBtn">
                         <span>🎮</span> Play Another Match
                     </a>
                     <button type="button" class="btn btn-secondary" id="modalCopyPgnBtn">
                         <span>📋</span> Copy Game PGN
                     </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Room Expired / Connection Error Modal -->
+        <div class="modal-overlay" id="roomErrorModal" role="dialog" aria-modal="true" aria-labelledby="roomErrorTitle">
+            <div class="modal-dialog">
+                <div class="modal-badge-icon" id="roomErrorIcon">⚠️</div>
+                <h2 class="modal-title" id="roomErrorTitle">Room Unavailable</h2>
+                <p class="modal-description" id="roomErrorDescription">This match has ended or is no longer available.</p>
+                <div class="modal-buttons">
+                    <a href="/" class="btn btn-primary" id="roomErrorLobbyBtn">
+                        <span>🏠</span> Return to Lobby
+                    </a>
                 </div>
             </div>
         </div>

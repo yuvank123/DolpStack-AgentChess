@@ -6,6 +6,10 @@
   let gameHasStarted = false;
   let gameOver = false;
   let endMessage = '';
+  let currentGameId: string | undefined;
+  let isIntentionalLeave = false;
+  let opponentConnected = true;
+  let hasRequestedJoinOnCurrentSocket = false;
   const game = new Chess();
   const $status = $('#status');
   const $pgn = $('#pgn');
@@ -164,7 +168,9 @@
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const colors = ['#38bdf8', '#0ea5e9', '#0284c7', '#bae6fd', '#ffffff', '#7dd3fc'];
+    const colors = getTheme() === 'black-brown-white'
+      ? ['#a8794e', '#c9986b', '#795438', '#e8dcc8', '#f5f5f5', '#8c5e37']
+      : ['#38bdf8', '#0ea5e9', '#0284c7', '#bae6fd', '#ffffff', '#7dd3fc'];
     const particles: Array<{
       x: number; y: number; vx: number; vy: number;
       size: number; color: string; rotation: number; vr: number;
@@ -302,7 +308,7 @@
 
   // --- Piece Selection & Legal Move Indicators ---
   function canInteractWithPiece(square: string): boolean {
-    if (game.game_over() || !gameHasStarted || gameOver) return false;
+    if (game.game_over() || !gameHasStarted || gameOver || isIntentionalLeave) return false;
     const piece = game.get(square);
     if (!piece) return false;
     const myColor = playerColor === 'black' ? 'b' : 'w';
@@ -461,7 +467,7 @@
   }
 
   function onDragStart(source: string, piece: string): boolean | void {
-    if (game.game_over() || !gameHasStarted || gameOver) return false;
+    if (game.game_over() || !gameHasStarted || gameOver || isIntentionalLeave) return false;
     if ((playerColor === 'black' && piece.search(/^w/) !== -1) ||
         (playerColor === 'white' && piece.search(/^b/) !== -1)) return false;
     if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
@@ -533,7 +539,11 @@
       $('#turnIndicatorBadge').text('Waiting...').attr('class', 'badge badge-white');
       $('#opponentStatusBadge').html('<span class="pulse-dot"></span> Waiting...');
     } else {
-      $('#opponentStatusBadge').html('<span class="pulse-dot"></span> Ready').attr('class', 'badge badge-live');
+      if (opponentConnected) {
+        $('#opponentStatusBadge').html('<span class="pulse-dot"></span> Ready').attr('class', 'badge badge-live');
+      } else {
+        $('#opponentStatusBadge').html('<span class="pulse-dot"></span> Reconnecting...').attr('class', 'badge badge-sky');
+      }
       if (isMyTurn) {
         $('#playerStrip').addClass('active-turn');
         $('#opponentStrip').removeClass('active-turn');
@@ -688,7 +698,8 @@
     return Boolean(
       target.closest('#guidanceToggleRow') ||
       target.closest('#flipBoardBtn') ||
-      target.closest('#soundToggleBtn')
+      target.closest('#soundToggleBtn') ||
+      target.closest('[data-theme-dropdown]')
     );
   }
 
@@ -897,7 +908,170 @@
   // Responsive board resizing on window resize
   window.addEventListener('resize', scheduleBoardResize);
 
+  function showRoomErrorModal(errCode: string): void {
+    const messages: Record<string, { title: string; desc: string }> = {
+      roomExpired: {
+        title: 'Match Expired or Ended',
+        desc: 'This game room has already ended or expired. You can return to the lobby to start a new match.',
+      },
+      invalidCode: {
+        title: 'Room Not Found',
+        desc: 'This invite code is invalid or no longer open for joining.',
+      },
+      codeInUse: {
+        title: 'Room Code In Use',
+        desc: 'That room code is already being used by another live game.',
+      },
+      invalidUser: {
+        title: 'Session Unavailable',
+        desc: 'Could not verify your guest player session. Return to the lobby and try again.',
+      },
+      server: {
+        title: 'Connection Error',
+        desc: 'A server error interrupted this room. Please return to the lobby and start again.',
+      },
+    };
+    const info = messages[errCode] ?? {
+      title: 'Room Unavailable',
+      desc: 'Unable to reconnect to this match. Return to the lobby to create or join a new room.',
+    };
+    clearSavedGameSession();
+    gameOver = true;
+    clearSelection();
+    $('#status').text(info.title);
+    $('#liveBadge').html('Offline').attr('class', 'badge badge-white');
+    $('#roomErrorTitle').text(info.title);
+    $('#roomErrorDescription').text(info.desc);
+    $('#roomErrorModal').addClass('open');
+  }
+
+  const HISTORY_GUARD_ACTIVE = 'active';
+  const HISTORY_GUARD_EXIT = 'exit';
+  let blockedHistoryRestore = false;
+
+  function isBackForwardNavigation(): boolean {
+    try {
+      const entries = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+      if (entries.length > 0 && entries[0].type === 'back_forward') {
+        return true;
+      }
+      const legacy = (performance as unknown as { navigation?: { type?: number } }).navigation;
+      return Boolean(legacy && legacy.type === 2);
+    } catch {
+      return false;
+    }
+  }
+
+  function installBackNavigationGuard(): void {
+    if (!code) return;
+    try {
+      const st = window.history.state as { dolpbrainGameGuard?: string } | null;
+      if (!st || st.dolpbrainGameGuard !== HISTORY_GUARD_ACTIVE) {
+        window.history.replaceState({ dolpbrainGameGuard: HISTORY_GUARD_EXIT }, '', window.location.href);
+        window.history.pushState({ dolpbrainGameGuard: HISTORY_GUARD_ACTIVE }, '', window.location.href);
+      }
+    } catch {
+      /* ignore history API restrictions */
+    }
+  }
+
+  function sendJoinOrReconnect(): void {
+    if (!code || isIntentionalLeave || blockedHistoryRestore) return;
+    hasRequestedJoinOnCurrentSocket = true;
+    const saved = getSavedGameSession(code, playerColor);
+    const expectedGameId = currentGameId ?? (saved ? saved.gameId : undefined);
+    socket.emit('joinGame', {
+      code,
+      color: playerColor === 'white' ? 'w' : 'b',
+      token: getToken(),
+      username: getUsername(),
+      gameId: expectedGameId,
+    });
+  }
+
+  function performIntentionalLeave(): void {
+    if (isIntentionalLeave) return;
+    isIntentionalLeave = true;
+    gameOver = true;
+    clearSelection();
+    clearSavedGameSession();
+    let navigated = false;
+    const goHome = () => {
+      if (navigated) return;
+      navigated = true;
+      window.location.replace('/');
+    };
+    if (socket && socket.connected) {
+      socket.emit('leaveGame', goHome);
+      setTimeout(goHome, 250);
+    } else {
+      goHome();
+    }
+  }
+
+  function handleIntentionalLeave(e: any): void {
+    e.preventDefault();
+    performIntentionalLeave();
+  }
+
   // --- Socket Listeners ---
+  socket.on('roomJoined', (state: {
+    gameId: string;
+    code: string;
+    color: 'w' | 'b';
+    role: 'created' | 'joined' | 'reconnected';
+    started: boolean;
+    fen: string;
+    moves?: Array<{ from: string; to: string; promotion?: string }>;
+    whiteUsername?: string;
+    blackUsername?: string;
+    whiteConnected?: boolean;
+    blackConnected?: boolean;
+  }) => {
+    currentGameId = state.gameId;
+    saveGameSession({ code: state.code, color: playerColor, gameId: state.gameId });
+    $('#liveBadge').html('<span class="pulse-dot"></span> Match Live').attr('class', 'badge badge-live');
+
+    const oppName = playerColor === 'white' ? state.blackUsername : state.whiteUsername;
+    if (oppName) {
+      $('#opponentNameDisplay').text(oppName);
+    }
+    opponentConnected = playerColor === 'white' ? Boolean(state.blackConnected) : Boolean(state.whiteConnected);
+
+    if (state.role === 'reconnected') {
+      gameHasStarted = Boolean(state.started);
+      if (gameHasStarted) {
+        $('#inviteBox').hide();
+      }
+      clearSelection();
+      game.reset();
+      if (Array.isArray(state.moves)) {
+        for (const m of state.moves) {
+          game.move(m);
+        }
+      }
+      if (state.fen && game.fen() !== state.fen) {
+        game.load(state.fen);
+      }
+      board.position(game.fen(), false);
+      const prevMove = Array.isArray(state.moves) && state.moves.length > 0
+        ? state.moves[state.moves.length - 1]
+        : undefined;
+      highlightLastMove(prevMove);
+      updateStatus();
+      showToast('Reconnected to match 🔄');
+      return;
+    }
+
+    if (state.role === 'joined') {
+      gameHasStarted = Boolean(state.started);
+      if (gameHasStarted) {
+        $('#inviteBox').hide();
+      }
+      updateStatus();
+    }
+  });
+
   socket.on('newMove', (move: any) => {
     clearSelection();
     const isCapture = !!game.get(move.to);
@@ -918,23 +1092,46 @@
     updateStatus();
   });
 
-  socket.on('moveRejected', (data: { fen: string }) => {
+  socket.on('moveRejected', (data: { fen?: string; reason?: string }) => {
     clearSelection();
-    game.load(data.fen);
-    board.position(data.fen);
+    if (data && data.fen) {
+      game.load(data.fen);
+      board.position(data.fen);
+    }
+    if (data && (data.reason === 'gameOver' || data.reason === 'noGame')) {
+      gameOver = true;
+      clearSavedGameSession();
+    }
     updateStatus();
   });
 
-  socket.on('startGame', () => {
+  socket.on('startGame', (info?: { whiteUsername?: string; blackUsername?: string }) => {
     gameHasStarted = true;
+    opponentConnected = true;
+    if (info) {
+      const oppName = playerColor === 'white' ? info.blackUsername : info.whiteUsername;
+      if (oppName) $('#opponentNameDisplay').text(oppName);
+    }
     $('#inviteBox').slideUp();
     showToast('Match Started! Best of luck! ♟️');
     updateStatus();
   });
 
+  socket.on('opponentConnection', (data: { connected: boolean; username?: string }) => {
+    opponentConnected = Boolean(data && data.connected);
+    if (data && data.username) {
+      $('#opponentNameDisplay').text(data.username);
+    }
+    if (!gameOver && gameHasStarted) {
+      updateStatus();
+      showToast(opponentConnected ? 'Opponent reconnected 🔄' : 'Opponent reconnecting...');
+    }
+  });
+
   socket.on('gameOver', (over: { result: string; termination: string }) => {
     gameOver = true;
     clearSelection();
+    clearSavedGameSession();
     endMessage = describe(over);
     updateStatus();
     showGameOverModal(endMessage, over.result);
@@ -943,14 +1140,58 @@
   socket.on('gameOverDisconnect', () => {
     gameOver = true;
     clearSelection();
+    clearSavedGameSession();
     updateStatus();
   });
 
   socket.on('joinError', (err: string) => {
-    window.location.replace('/?error=' + encodeURIComponent(err));
+    showRoomErrorModal(err);
+  });
+
+  socket.on('disconnect', () => {
+    hasRequestedJoinOnCurrentSocket = false;
+    if (!gameOver && !isIntentionalLeave && !blockedHistoryRestore) {
+      $('#liveBadge').html('<span class="pulse-dot"></span> Reconnecting...').attr('class', 'badge badge-sky');
+    }
+  });
+
+  socket.on('connect', () => {
+    if (!hasRequestedJoinOnCurrentSocket && !isIntentionalLeave && !blockedHistoryRestore) {
+      sendJoinOrReconnect();
+    }
+  });
+
+  window.addEventListener('popstate', (e: PopStateEvent) => {
+    const st = e.state as { dolpbrainGameGuard?: string } | null;
+    if (st && st.dolpbrainGameGuard === HISTORY_GUARD_ACTIVE) return;
+    performIntentionalLeave();
+  });
+
+  window.addEventListener('pageshow', (e: PageTransitionEvent) => {
+    if (!e.persisted) return;
+    if (isIntentionalLeave || gameOver || blockedHistoryRestore || !getSavedGameSession(code, playerColor)) {
+      blockedHistoryRestore = true;
+      showRoomErrorModal('roomExpired');
+      return;
+    }
+    hasRequestedJoinOnCurrentSocket = false;
+    if (socket && socket.connected) {
+      sendJoinOrReconnect();
+    }
   });
 
   // --- Interactive Button Handlers ---
+  initThemeDropdowns();
+  syncThemeDropdownUI(getTheme());
+
+  $('#exitGameBtn, #modalPlayAgainBtn').on('click', handleIntentionalLeave);
+
+  $('#roomErrorLobbyBtn').on('click', (e: any) => {
+    e.preventDefault();
+    clearSavedGameSession();
+    window.location.replace('/');
+  });
+
   $('#soundToggleBtn').on('click', () => {
     soundFX.toggle();
   });
@@ -989,12 +1230,13 @@
     }
   });
 
-  if (code) {
-    socket.emit('joinGame', {
-      code,
-      color: playerColor === 'white' ? 'w' : 'b',
-      token: getToken(),
-      username: getUsername(),
-    });
+  if (isBackForwardNavigation() && !getSavedGameSession(code, playerColor)) {
+    blockedHistoryRestore = true;
+    showRoomErrorModal('roomExpired');
+  } else {
+    installBackNavigationGuard();
+    if (code && socket.connected) {
+      sendJoinOrReconnect();
+    }
   }
 })();

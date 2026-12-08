@@ -22,6 +22,10 @@
         'GlacierKnight',
     ];
     const prefixCodes = ['sky', 'blitz', 'dolp', 'cloud', 'breeze', 'chess'];
+    const initialTheme = getTheme();
+    applyTheme(initialTheme);
+    initThemeDropdowns();
+    syncThemeDropdownUI(initialTheme);
     const initialUser = getUsername();
     if (initialUser) {
         $('#usernameInput').val(initialUser);
@@ -62,6 +66,8 @@
         }
         const enteredName = String((_b = $('#usernameInput').val()) !== null && _b !== void 0 ? _b : '').trim();
         setUsername(enteredName || 'Guest');
+        getToken();
+        clearSavedGameSession();
         window.location.replace(path + '?code=' + encodeURIComponent(code));
     }
     $('#createGame').on('click', () => go('/white'));

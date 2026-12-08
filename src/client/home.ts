@@ -23,6 +23,11 @@
 
   const prefixCodes = ['sky', 'blitz', 'dolp', 'cloud', 'breeze', 'chess'];
 
+  const initialTheme = getTheme();
+  applyTheme(initialTheme);
+  initThemeDropdowns();
+  syncThemeDropdownUI(initialTheme);
+
   const initialUser = getUsername();
   if (initialUser) {
     $('#usernameInput').val(initialUser);
@@ -71,6 +76,9 @@
     }
     const enteredName = String($('#usernameInput').val() ?? '').trim();
     setUsername(enteredName || 'Guest');
+    // Ensure guest token cookie is synced before navigating and clear prior tab room session.
+    getToken();
+    clearSavedGameSession();
     window.location.replace(path + '?code=' + encodeURIComponent(code));
   }
 
