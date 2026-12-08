@@ -50,3 +50,11 @@ Limits: Google Sheets caps a spreadsheet at 10M cells, so for very large move hi
 
 ## Tests
 `TEST_DATABASE_URL=postgres://... npm test` (the test DB schema is wiped on each run).
+
+## Recent Improvements
+- Responsive chess interface for desktop and mobile.
+- Two selectable themes: Sky Blue & White and Black, Brown & White.
+- Drag-and-drop and click-to-move chess interactions.
+- Legal move indicators, capture highlighting, and king-in-check highlighting.
+- Improved sound controls and match information interface.
+- Improved multiplayer reconnection and finished-match protection.
