@@ -1995,3 +1995,143 @@ body > .piece-417db {
     }
   }
 }
+
+
+/* ==========================================================================
+   Desktop Homepage Compactness (>= 769px)
+   ========================================================================== */
+
+@media (min-width: 769px) {
+  body:not([data-color]) .app-wrapper {
+    padding: clamp(10px, 1.8vh, 18px) 20px;
+  }
+
+  body:not([data-color]) .nav-header {
+    padding: clamp(8px, 1.2vh, 12px) 20px;
+    margin-bottom: clamp(10px, 1.8vh, 18px);
+    border-radius: var(--radius-md);
+  }
+
+  body:not([data-color]) .nav-header .brand-logo-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+    border-radius: var(--radius-sm);
+  }
+
+  body:not([data-color]) .nav-header .brand-title {
+    font-size: 1.2rem;
+  }
+
+  body:not([data-color]) .nav-header .nav-actions {
+    gap: 8px;
+  }
+
+  body:not([data-color]) .nav-header .nav-actions .badge {
+    padding: 5px 12px;
+    font-size: 0.75rem;
+  }
+
+  body:not([data-color]) .home-container {
+    max-width: 640px;
+  }
+
+  body:not([data-color]) .home-hero {
+    margin-bottom: clamp(10px, 1.8vh, 18px);
+  }
+
+  body:not([data-color]) .hero-pill {
+    margin-bottom: 6px;
+  }
+
+  body:not([data-color]) .hero-pill .badge {
+    padding: 4px 12px;
+    font-size: 0.75rem;
+  }
+
+  body:not([data-color]) .hero-title {
+    font-size: clamp(1.85rem, 3.2vh, 2.3rem);
+    line-height: 1.12;
+    margin-bottom: 6px;
+  }
+
+  body:not([data-color]) .hero-subtitle {
+    font-size: clamp(0.92rem, 1.45vh, 1.02rem);
+    line-height: 1.4;
+    max-width: 540px;
+  }
+
+  body:not([data-color]) .play-card {
+    padding: clamp(18px, 2.6vh, 24px) 26px;
+  }
+
+  body:not([data-color]) .play-card .form-group {
+    margin-bottom: clamp(12px, 1.8vh, 16px);
+  }
+
+  body:not([data-color]) .play-card .form-label {
+    font-size: 0.875rem;
+    margin-bottom: 6px;
+  }
+
+  body:not([data-color]) .play-card .form-label .badge {
+    padding: 4px 10px;
+    font-size: 0.75rem;
+  }
+
+  body:not([data-color]) .play-card .text-input {
+    padding: 11px 120px 11px 14px;
+    font-size: 0.975rem;
+  }
+
+  body:not([data-color]) .play-card .input-action-btn {
+    padding: 5px 10px;
+    font-size: 0.78rem;
+  }
+
+  body:not([data-color]) .play-card .button-grid {
+    gap: 14px;
+    margin-top: 6px;
+  }
+
+  body:not([data-color]) .play-card .button-grid .btn {
+    padding: 12px 18px;
+    font-size: 0.975rem;
+  }
+
+  body:not([data-color]) .play-card .error-banner {
+    margin-top: 12px;
+    padding: 10px 14px;
+    font-size: 0.875rem;
+  }
+
+  body:not([data-color]) .features-strip {
+    gap: 12px;
+    margin-top: clamp(12px, 2vh, 20px);
+  }
+
+  body:not([data-color]) .feature-pill-card {
+    padding: 12px 12px;
+  }
+
+  body:not([data-color]) .feature-icon {
+    font-size: 20px;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  body:not([data-color]) .feature-title {
+    font-size: 0.85rem;
+    margin-bottom: 2px;
+  }
+
+  body:not([data-color]) .feature-desc {
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  body:not([data-color]) .app-footer {
+    padding: clamp(10px, 1.5vh, 16px) 0 4px;
+    font-size: 0.8rem;
+  }
+}
