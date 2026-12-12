@@ -5,173 +5,81 @@
     </head>
     <body>
         <div class="app-wrapper">
-            <!-- Navigation Header -->
             <header class="nav-header">
-                <a href="/" class="brand-link">
-                    <div class="brand-logo-icon">🐬</div>
-                    <div class="brand-title">DolpBrain <span>Chess</span></div>
-                </a>
+                <a href="/" class="brand-link"><span class="brand-title">DolpBrain <span>Chess</span></span></a>
                 <div class="nav-actions">
-                    <div class="theme-dropdown" data-theme-dropdown>
-                        <button
-                            type="button"
-                            class="badge badge-sky theme-trigger"
-                            id="themeMenuBtn"
-                            aria-haspopup="listbox"
-                            aria-expanded="false"
-                            aria-label="Color theme"
-                            aria-controls="themeMenuList"
-                        >
-                            <span class="theme-trigger-swatch" data-swatch="sky-blue-white" aria-hidden="true"></span>
-                            <span class="theme-trigger-label">Sky Blue &amp; White</span>
-                            <span class="theme-trigger-chevron" aria-hidden="true">▾</span>
-                        </button>
-                        <div
-                            class="theme-menu"
-                            id="themeMenuList"
-                            role="listbox"
-                            aria-label="Choose color theme"
-                            tabindex="-1"
-                            hidden
-                        >
-                            <button
-                                type="button"
-                                class="theme-option is-selected"
-                                role="option"
-                                data-theme-value="sky-blue-white"
-                                aria-selected="true"
-                            >
-                                <span class="theme-option-swatch theme-swatch-sky" aria-hidden="true"></span>
-                                <span class="theme-option-text">
-                                    <span class="theme-option-name">Sky Blue &amp; White</span>
-                                    <span class="theme-option-desc">Bright &amp; playful</span>
-                                </span>
-                                <span class="theme-option-check" aria-hidden="true">✓</span>
-                            </button>
-                            <button
-                                type="button"
-                                class="theme-option"
-                                role="option"
-                                data-theme-value="black-brown-white"
-                                aria-selected="false"
-                            >
-                                <span class="theme-option-swatch theme-swatch-brown" aria-hidden="true"></span>
-                                <span class="theme-option-text">
-                                    <span class="theme-option-name">Black, Brown &amp; White</span>
-                                    <span class="theme-option-desc">Dark charcoal &amp; walnut</span>
-                                </span>
-                                <span class="theme-option-check" aria-hidden="true">✓</span>
-                            </button>
-                        </div>
-                    </div>
-                    <span class="badge badge-live">
-                        <span class="pulse-dot"></span>
-                        Live Multiplayer
-                    </span>
+                    {{> theme-dropdown}}
+                    <span class="badge badge-live"><span class="pulse-dot"></span>Live</span>
                 </div>
             </header>
 
-            <!-- Main Content Container -->
             <main class="home-container">
                 <div class="home-hero">
-                    <div class="hero-pill">
-                        <span class="badge badge-white">♟️ Instant 1v1 Arena</span>
+                    <h1 class="hero-title">Your<br>move<span>.</span></h1>
+                    <p class="hero-subtitle">Chess against a friend, in a browser tab. Make a room, send the code, play.</p>
+
+                    <div class="play-card">
+                        <div class="form-row">
+                            <div class="form-label-col">
+                                <label class="form-label" for="usernameInput">Name</label>
+                                <span class="badge badge-sky name-badge-tag" id="nameBadge">Player</span>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="text" id="usernameInput" class="text-input" maxlength="32" placeholder="Guest" autocomplete="nickname" />
+                                <button type="button" class="input-action-btn" id="randomNameBtn" title="Generate a random nickname">Random</button>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-label-col">
+                                <label class="form-label" for="codeInput">Room</label>
+                            </div>
+                            <div class="input-wrapper">
+                                <input type="text" id="codeInput" class="text-input" placeholder="sky-blitz-7" autocomplete="off" />
+                                <button type="button" class="input-action-btn" id="randomCodeBtn" title="Generate a random room code">Generate</button>
+                            </div>
+                        </div>
+
+                        <div class="button-grid">
+                            <button id="createGame" class="btn btn-primary" title="Create room and play with White pieces">Create as White</button>
+                            <button id="joinGame" class="btn btn-secondary" title="Join existing room and play with Black pieces">Join as Black</button>
+                        </div>
+
+                        <div id="errorMessage" class="error-banner" role="alert"></div>
                     </div>
-                    <h1 class="hero-title">Play Chess in <span>Sky Blue</span></h1>
-                    <p class="hero-subtitle">
-                        Fast, playful, zero-friction multiplayer chess. Enter your handle, share a room code, and challenge anyone in seconds.
-                    </p>
                 </div>
 
-                <!-- Play Card -->
-                <div class="play-card">
-                    <!-- Username Input -->
-                    <div class="form-group">
-                        <div class="form-label">
-                            <div class="form-label-left">
-                                <span>👤</span>
-                                <span>Your Nickname</span>
-                            </div>
-                            <span class="badge badge-sky" id="nameBadge">Player</span>
-                        </div>
-                        <div class="input-wrapper">
-                            <input 
-                                type="text" 
-                                id="usernameInput" 
-                                class="text-input" 
-                                maxlength="32" 
-                                placeholder="Guest" 
-                                autocomplete="nickname"
-                            />
-                            <button type="button" class="input-action-btn" id="randomNameBtn" title="Generate a fun playful nickname">
-                                🎲 Random
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Room Code Input -->
-                    <div class="form-group">
-                        <div class="form-label">
-                            <div class="form-label-left">
-                                <span>🔑</span>
-                                <span>Game Room Code</span>
-                            </div>
-                            <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Share with opponent</span>
-                        </div>
-                        <div class="input-wrapper">
-                            <input 
-                                type="text" 
-                                id="codeInput" 
-                                class="text-input" 
-                                placeholder="e.g. sky-blitz-7" 
-                                autocomplete="off"
-                            />
-                            <button type="button" class="input-action-btn" id="randomCodeBtn" title="Generate a random room code">
-                                🎲 Generate
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div class="button-grid">
-                        <button id="createGame" class="btn btn-primary" title="Create room and play with White pieces">
-                            <span>♔</span> Create Game (White)
-                        </button>
-                        <button id="joinGame" class="btn btn-secondary" title="Join existing room and play with Black pieces">
-                            <span>♚</span> Join Game (Black)
-                        </button>
-                    </div>
-
-                    <!-- Error Alert -->
-                    <div id="errorMessage" class="error-banner"></div>
-                </div>
-
-                <!-- Features Highlight Strip -->
-                <div class="features-strip">
-                    <div class="feature-pill-card">
-                        <div class="feature-icon">✨</div>
-                        <div class="feature-title">Clean & Playful</div>
-                        <div class="feature-desc">Sky blue & white styling with tactile 3D feedback.</div>
-                    </div>
-                    <div class="feature-pill-card">
-                        <div class="feature-icon">⚡</div>
-                        <div class="feature-title">Instant Setup</div>
-                        <div class="feature-desc">Zero accounts or setup. Create a code and share the link.</div>
-                    </div>
-                    <div class="feature-pill-card">
-                        <div class="feature-icon">🐬</div>
-                        <div class="feature-title">FIDE Standard</div>
-                        <div class="feature-desc">Official chess move rules, checkmates & draw checks.</div>
-                    </div>
+                <div class="hero-board-wrap" aria-hidden="true">
+                    <div class="hero-board" id="heroBoard"></div>
                 </div>
             </main>
 
-            <!-- Footer -->
-            <footer class="app-footer">
-                DolpBrain Chess &bull; Real-time Playful Chess
-            </footer>
+            {{> footer}}
         </div>
 
+        <script>
+            (function () {
+                var fen = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R';
+                var hl = { g8: 'hl-from', f6: 'hl-to' };
+                var html = '';
+                fen.split('/').forEach(function (row, r) {
+                    var f = 0;
+                    function sq(piece) {
+                        var name = 'abcdefgh'.charAt(f) + (8 - r);
+                        var cls = ((r + f) % 2 ? 'd' : 'l') + (hl[name] ? ' ' + hl[name] : '');
+                        var img = piece
+                            ? '<img alt="" src="/public/img/chesspieces/wikipedia/' + (piece === piece.toUpperCase() ? 'w' : 'b') + piece.toUpperCase() + '.png">'
+                            : '';
+                        html += '<div class="sq ' + cls + '">' + img + '</div>';
+                        f++;
+                    }
+                    row.split('').forEach(function (ch) {
+                        if (/\d/.test(ch)) { for (var i = 0; i < +ch; i++) sq(''); } else { sq(ch); }
+                    });
+                });
+                document.getElementById('heroBoard').innerHTML = html;
+            })();
+        </script>
         <script src="/public/js/app/home.js"></script>
     </body>
 </html>

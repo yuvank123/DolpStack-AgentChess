@@ -1,0 +1,53 @@
+<div class="theme-dropdown" data-theme-dropdown>
+    <button
+        type="button"
+        class="theme-trigger"
+        id="themeMenuBtn"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-label="Color theme"
+        aria-controls="themeMenuList"
+        title="Switch color theme"
+    >
+        <span class="theme-trigger-swatch" data-swatch="lime-black" aria-hidden="true"></span>
+        <span class="theme-trigger-label">Lime &amp; Black</span>
+        <span class="theme-trigger-chevron" aria-hidden="true">&#9662;</span>
+    </button>
+    <div
+        class="theme-menu"
+        id="themeMenuList"
+        role="listbox"
+        aria-label="Choose color theme"
+        tabindex="-1"
+        hidden
+    >
+        <button
+            type="button"
+            class="theme-option is-selected"
+            role="option"
+            data-theme-value="lime-black"
+            aria-selected="true"
+        >
+            <span class="theme-option-swatch theme-swatch-lime" aria-hidden="true"></span>
+            <span class="theme-option-text">
+                <span class="theme-option-name">Lime &amp; Black</span>
+                <span class="theme-option-desc">Black, lime, deep blue</span>
+            </span>
+            <span class="theme-option-check" aria-hidden="true">&#10003;</span>
+        </button>
+        <button
+            type="button"
+            class="theme-option"
+            role="option"
+            data-theme-value="black-brown-white"
+            aria-selected="false"
+        >
+            <span class="theme-option-swatch theme-swatch-brown" aria-hidden="true"></span>
+            <span class="theme-option-text">
+                <span class="theme-option-name">Walnut</span>
+                <span class="theme-option-desc">Charcoal and walnut</span>
+            </span>
+            <span class="theme-option-check" aria-hidden="true">&#10003;</span>
+        </button>
+    </div>
+</div>
