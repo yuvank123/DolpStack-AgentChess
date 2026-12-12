@@ -25,7 +25,7 @@
     let legalCaptureSquares = [];
     let activePress = null;
     let lastTouchTimestamp = 0;
-    const TAP_MOVE_THRESHOLD_PX = 8;
+    const TAP_MOVE_THRESHOLD_PX = 10;
     class SoundFX {
         constructor() {
             this.ctx = null;
@@ -836,6 +836,7 @@
         window.removeEventListener('touchend', onWindowTouchEnd);
         window.removeEventListener('touchcancel', onTouchCancel);
         window.removeEventListener('resize', scheduleBoardResize);
+        window.removeEventListener('orientationchange', scheduleBoardResize);
         if (layoutObserver) {
             layoutObserver.disconnect();
             layoutObserver = null;
@@ -851,6 +852,7 @@
     }
     updateStatus();
     window.addEventListener('resize', scheduleBoardResize);
+    window.addEventListener('orientationchange', scheduleBoardResize);
     function showRoomErrorModal(errCode) {
         var _a;
         const messages = {

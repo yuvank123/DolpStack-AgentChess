@@ -36,7 +36,7 @@
 
   let activePress: PressOrigin | null = null;
   let lastTouchTimestamp = 0;
-  const TAP_MOVE_THRESHOLD_PX = 8;
+  const TAP_MOVE_THRESHOLD_PX = 10;
 
   // --- Sound Effects Synthesizer (Web Audio API) ---
   class SoundFX {
@@ -914,6 +914,7 @@
     window.removeEventListener('touchend', onWindowTouchEnd);
     window.removeEventListener('touchcancel', onTouchCancel);
     window.removeEventListener('resize', scheduleBoardResize);
+    window.removeEventListener('orientationchange', scheduleBoardResize);
     if (layoutObserver) {
       layoutObserver.disconnect();
       layoutObserver = null;
@@ -934,6 +935,7 @@
 
   // Responsive board resizing on window resize
   window.addEventListener('resize', scheduleBoardResize);
+  window.addEventListener('orientationchange', scheduleBoardResize);
 
   function showRoomErrorModal(errCode: string): void {
     const messages: Record<string, { title: string; desc: string }> = {

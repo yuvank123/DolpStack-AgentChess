@@ -217,6 +217,18 @@ html::-webkit-scrollbar-corner,
 }
 
 /* ---------- Buttons ---------- */
+.btn,
+.control-btn,
+.guidance-option,
+.theme-trigger,
+.theme-option,
+.sound-toggle-btn,
+.room-code-btn,
+.input-action-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -694,6 +706,7 @@ body[data-color] .sound-toggle-btn.is-muted {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -720,6 +733,12 @@ body[data-color] .sound-toggle-btn.is-muted {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.board-arena .player-sep,
+.board-arena .player-role,
+.board-arena .player-strip .badge {
+  flex-shrink: 0;
 }
 
 .board-arena .player-strip.active-turn .player-name,
@@ -750,6 +769,7 @@ body[data-color] .sound-toggle-btn.is-muted {
 
 #myBoard {
   width: 100% !important;
+  touch-action: none;
 }
 
 body > .piece-417db {
@@ -762,6 +782,7 @@ body > .piece-417db {
 }
 
 #myBoard .board-b72b1 {
+  margin: 0 auto;
   border: 1px solid var(--line-strong) !important;
   box-shadow: none !important;
   background: var(--bg) !important;
@@ -769,9 +790,11 @@ body > .piece-417db {
 }
 
 #myBoard .piece-417db {
+  touch-action: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .white-1e1d7 {
@@ -791,6 +814,8 @@ body > .piece-417db {
 
 #myBoard .square-55d63 {
   position: relative;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .highlight1-32417,
@@ -1244,8 +1269,31 @@ body[data-color] .app-footer {
 }
 
 @media (max-width: 860px) {
-  .app-wrapper {
-    padding: 16px;
+  .app-wrapper,
+  body[data-color] .app-wrapper {
+    padding: 16px 18px 20px;
+  }
+
+  body[data-color] .game-top-bar {
+    flex-wrap: wrap;
+    row-gap: 10px;
+    padding-bottom: 14px;
+  }
+
+  body[data-color] .game-utility-bar {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+  }
+
+  body[data-color] .room-code-btn {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body[data-color] #roomCodeDisplay {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   body:not([data-color]) .home-container {
@@ -1266,7 +1314,110 @@ body[data-color] .app-footer {
   .game-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "board" "side" "moves";
-    gap: 20px;
+    gap: 18px;
+    padding-bottom: 12px;
+  }
+
+  body[data-color] .board-arena,
+  body[data-color] .game-sidebar,
+  body[data-color] .moves-col {
+    width: min(100%, 640px);
+    justify-self: center;
+  }
+
+  body[data-color] .status-card {
+    padding: 16px;
+  }
+
+  body[data-color] #status {
+    font-size: 1.4rem;
+  }
+
+  body[data-color] .share-link-input,
+  body[data-color] .share-box .btn-primary {
+    min-height: 40px;
+  }
+
+  body[data-color] .sidebar-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  body[data-color] .guidance-control-box {
+    grid-column: 1 / -1;
+    min-height: 44px;
+  }
+
+  body[data-color] .guidance-option {
+    min-height: 34px;
+    padding: 4px 12px;
+  }
+
+  body[data-color] .leave-room-link {
+    display: inline-block;
+    padding: 8px 0;
+  }
+
+  body[data-color] .moves-list {
+    max-height: clamp(160px, 32vh, 280px);
+  }
+
+  body[data-color] .moves-copy-btn {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 640px) {
+  body[data-color] .game-top-bar {
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  body[data-color] .game-utility-bar {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  body[data-color] .game-top-bar .theme-menu {
+    left: 0;
+    right: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  body:not([data-color]) .home-container {
+    gap: 22px;
+  }
+
+  body:not([data-color]) .home-hero {
+    gap: 16px;
+  }
+
+  body:not([data-color]) .hero-title {
+    font-size: clamp(2.6rem, 11vw, 3.8rem);
+  }
+
+  body:not([data-color]) .text-input {
+    font-size: 1rem;
+  }
+
+  .app-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-top: 14px;
+    margin-top: 18px;
+  }
+
+  .toast-container {
+    width: max-content;
+    max-width: calc(100vw - 24px);
+  }
+
+  .toast {
+    text-align: center;
   }
 }
 
@@ -1279,6 +1430,7 @@ body[data-color] .app-footer {
   body:not([data-color]) .nav-actions {
     width: 100%;
     justify-content: flex-start;
+    flex-wrap: wrap;
   }
 
   body:not([data-color]) .nav-header .theme-menu {
@@ -1305,11 +1457,69 @@ body[data-color] .app-footer {
     grid-template-columns: 1fr;
   }
 
-  .app-footer {
-    flex-direction: column;
-    align-items: flex-start;
+  body[data-color] .sidebar-controls {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .modal-dialog {
+    padding: 24px 18px;
+  }
+
+  .modal-title {
+    font-size: 1.5rem;
+  }
+
+  .notation-322f9 {
+    font-size: 9px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-wrapper,
+  body[data-color] .app-wrapper {
+    padding: 14px 12px 18px;
+  }
+
+  body:not([data-color]) .hero-subtitle {
+    font-size: 0.94rem;
+  }
+
+  body:not([data-color]) .play-card {
+    padding: 14px;
+  }
+
+  body[data-color] .theme-trigger,
+  body[data-color] .sound-toggle-btn,
+  body[data-color] .room-code-btn {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 0.72rem;
+  }
+
+  .board-arena .player-strip {
     gap: 6px;
-    padding-top: 14px;
-    margin-top: 24px;
+  }
+
+  .board-arena .player-name,
+  .board-arena .player-sep,
+  .board-arena .player-role {
+    font-size: 0.8rem;
+  }
+
+  body[data-color] .moves-card {
+    padding: 14px 12px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .brand-title {
+    font-size: 1.1rem;
+  }
+
+  body:not([data-color]) .input-action-btn {
+    padding: 0 10px;
+    font-size: 0.72rem;
   }
 }
