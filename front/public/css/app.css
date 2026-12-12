@@ -14,8 +14,8 @@
   --accent: #7cb518;
   --accent-hover: #8fcb22;
   --accent-ink: #070906;
+  --accent-ink-line: rgba(7, 9, 6, 0.28);
   --danger: #e5484d;
-  --text-muted: var(--muted);
 
   --board-light: #cbd2c8;
   --board-dark: #1e3556;
@@ -46,10 +46,11 @@
   --line-strong: #5c432e;
   --text: #f1ebe0;
   --muted: #b3a89a;
-  --faint: #857a6d;
+  --faint: #918578;
   --accent: #c9986b;
   --accent-hover: #d9aa7e;
   --accent-ink: #14100c;
+  --accent-ink-line: rgba(20, 16, 12, 0.3);
 
   --board-light: #e8dcc8;
   --board-dark: #795438;
@@ -60,7 +61,7 @@
   --hero-hl-to: #a57a3f;
   --legal-dot: rgba(20, 16, 12, 0.45);
   --legal-dot-rim: rgba(255, 255, 255, 0.25);
-  --legal-tile-light: #a7f3d0;
+  --legal-tile-light: #86efac;
   --legal-tile-dark: #22c55e;
   --notation-light: #795438;
   --notation-dark: #e8dcc8;
@@ -282,6 +283,27 @@ html::-webkit-scrollbar-corner,
   color: var(--accent);
 }
 
+.btn:active:not(:disabled),
+.input-action-btn:active:not(:disabled),
+.sound-toggle-btn:active:not(:disabled),
+.room-code-btn:active:not(:disabled),
+.guidance-option:active:not(:disabled),
+.theme-trigger:active:not(:disabled) {
+  opacity: 0.86;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"],
+.input-action-btn:disabled,
+.sound-toggle-btn:disabled,
+.room-code-btn:disabled,
+.guidance-option:disabled,
+.theme-trigger:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 /* ---------- Theme Dropdown ---------- */
 .theme-dropdown {
   position: relative;
@@ -330,7 +352,7 @@ html::-webkit-scrollbar-corner,
 
 .theme-trigger-swatch[data-swatch="black-brown-white"],
 .theme-swatch-brown {
-  background: linear-gradient(135deg, #c9986b 50%, #3d2e22 50%);
+  background: linear-gradient(135deg, #c9986b 50%, #795438 50%);
 }
 
 .theme-trigger-label {
@@ -555,6 +577,7 @@ body:not([data-color]) .input-action-btn {
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
+  transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 
 body:not([data-color]) .input-action-btn:hover {
@@ -760,6 +783,10 @@ body[data-color] .sound-toggle-btn.is-muted {
 .board-arena .player-strip .badge-sky,
 .board-arena .player-strip .badge-live {
   color: var(--accent);
+}
+
+.board-arena .player-strip .badge-white {
+  color: var(--muted);
 }
 
 /* Chessboard */
@@ -983,11 +1010,16 @@ body > .piece-417db {
   text-transform: uppercase;
 }
 
+.status-card :focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
 .status-card .badge-live,
 .status-card .badge-sky,
 .status-card .badge-white {
   color: var(--accent-ink);
-  border-color: rgba(7, 9, 6, 0.35);
+  border-color: var(--accent-ink-line);
   background: transparent;
   padding: 2px 7px;
   font-size: 0.64rem;
@@ -1005,7 +1037,7 @@ body > .piece-417db {
 .share-box {
   margin-top: 8px;
   padding-top: 10px;
-  border-top: 1px solid rgba(7, 9, 6, 0.25);
+  border-top: 1px solid var(--accent-ink-line);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1040,6 +1072,12 @@ body > .piece-417db {
   color: var(--accent);
   border-color: var(--accent-ink);
   font: 500 0.76rem var(--font-mono);
+}
+
+.share-box .btn-primary:hover {
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--accent-ink);
 }
 
 .sidebar-controls {
@@ -1092,6 +1130,7 @@ body > .piece-417db {
   color: var(--muted);
   font: 500 0.76rem var(--font-mono);
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .guidance-option:hover {
@@ -1118,6 +1157,7 @@ body > .piece-417db {
   text-decoration: underline;
   text-underline-offset: 4px;
   width: fit-content;
+  transition: color 0.15s ease;
 }
 
 .leave-room-link:hover {
@@ -1255,10 +1295,47 @@ body[data-color] .app-footer {
   }
 }
 
+@media (min-width: 861px) {
+  body:not([data-color]) .app-wrapper {
+    padding: clamp(12px, 2vh, 28px) clamp(20px, 4vw, 56px) clamp(12px, 1.8vh, 22px);
+  }
+
+  body:not([data-color]) .nav-header {
+    padding-bottom: clamp(10px, 1.6vh, 18px);
+  }
+
+  body:not([data-color]) .home-container {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(560px, max(340px, calc(100vh - 168px))));
+    gap: clamp(28px, 4vw, 64px);
+    padding: clamp(6px, 1.2vh, 20px) 0 clamp(6px, 1vh, 12px);
+  }
+
+  body:not([data-color]) .home-hero {
+    gap: clamp(14px, 2.4vh, 24px);
+  }
+
+  body:not([data-color]) .hero-title {
+    font-size: clamp(2.8rem, min(6.2vw, 9.2vh), 5.4rem);
+  }
+
+  body:not([data-color]) .play-card {
+    padding: clamp(16px, 2.4vh, 24px) clamp(18px, 2.2vw, 24px);
+    gap: clamp(11px, 1.8vh, 16px);
+  }
+
+  body:not([data-color]) .hero-board-wrap {
+    max-width: min(560px, 100%, max(340px, calc(100vh - 168px)));
+  }
+
+  body:not([data-color]) .app-footer {
+    padding-top: clamp(10px, 1.5vh, 18px);
+  }
+}
+
 /* ---------- Responsive Rules ---------- */
 @media (max-width: 1080px) {
   body:not([data-color]) .home-container {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(440px, max(340px, calc(100vh - 168px))));
     gap: 36px;
   }
 
