@@ -9,64 +9,11 @@
         <div class="app-wrapper">
             <header class="game-top-bar" id="gameTopBar">
                 <div class="corner-brand">
-                    <div class="brand-logo-icon">🐬</div>
-                    <div class="brand-title">DolpBrain <span>Chess</span></div>
+                    <span class="brand-title">DolpBrain <span>Chess</span></span>
                 </div>
 
                 <div class="game-utility-bar">
-                    <div class="theme-dropdown theme-dropdown-compact" data-theme-dropdown>
-                        <button
-                            type="button"
-                            class="theme-trigger"
-                            id="themeMenuBtn"
-                            aria-haspopup="listbox"
-                            aria-expanded="false"
-                            aria-label="Color theme"
-                            aria-controls="themeMenuList"
-                            title="Switch color theme"
-                        >
-                            <span class="theme-trigger-swatch" data-swatch="sky-blue-white" aria-hidden="true"></span>
-                            <span class="theme-trigger-label">Sky Blue &amp; White</span>
-                            <span class="theme-trigger-chevron" aria-hidden="true">▾</span>
-                        </button>
-                        <div
-                            class="theme-menu"
-                            id="themeMenuList"
-                            role="listbox"
-                            aria-label="Choose color theme"
-                            tabindex="-1"
-                            hidden
-                        >
-                            <button
-                                type="button"
-                                class="theme-option is-selected"
-                                role="option"
-                                data-theme-value="sky-blue-white"
-                                aria-selected="true"
-                            >
-                                <span class="theme-option-swatch theme-swatch-sky" aria-hidden="true"></span>
-                                <span class="theme-option-text">
-                                    <span class="theme-option-name">Sky Blue &amp; White</span>
-                                    <span class="theme-option-desc">Bright &amp; playful</span>
-                                </span>
-                                <span class="theme-option-check" aria-hidden="true">✓</span>
-                            </button>
-                            <button
-                                type="button"
-                                class="theme-option"
-                                role="option"
-                                data-theme-value="black-brown-white"
-                                aria-selected="false"
-                            >
-                                <span class="theme-option-swatch theme-swatch-brown" aria-hidden="true"></span>
-                                <span class="theme-option-text">
-                                    <span class="theme-option-name">Black, Brown &amp; White</span>
-                                    <span class="theme-option-desc">Dark charcoal &amp; walnut</span>
-                                </span>
-                                <span class="theme-option-check" aria-hidden="true">✓</span>
-                            </button>
-                        </div>
-                    </div>
+                    {{> theme-dropdown}}
                     <button
                         type="button"
                         class="sound-toggle-btn is-enabled"
@@ -78,140 +25,121 @@
                         <span class="sound-toggle-icon" id="soundToggleIcon" aria-hidden="true">🔊</span>
                         <span class="sound-toggle-text" id="soundToggleLabel">Sound On</span>
                     </button>
+                    <button type="button" class="room-code-btn" id="copyRoomBtn" title="Copy room invite link">
+                        <span id="roomCodeDisplay">Room Code</span>
+                    </button>
                 </div>
             </header>
 
-            <!-- Main Game Arena -->
             <main class="game-layout">
-                <!-- Left: Board Arena -->
+                <!-- Left: Move History -->
+                <div class="moves-col">
+                    <div class="sidebar-card moves-card">
+                        <div class="moves-header">
+                            <h3>Moves</h3>
+                        </div>
+                        <div class="moves-list" id="formattedMovesList">
+                            <div class="moves-empty" id="emptyMovesText">No moves yet</div>
+                        </div>
+                        <!-- Required #pgn element (kept for compatibility) -->
+                        <div id="pgn"></div>
+                        <button type="button" class="btn btn-soft moves-copy-btn" id="copyPgnBtn" title="Copy PGN notation to clipboard">
+                            Copy PGN
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Center: Chessboard -->
                 <div class="board-arena">
-                    <!-- Opponent Bar -->
                     <div class="player-strip" id="opponentStrip">
                         <div class="player-info">
-                            <div class="player-avatar" id="opponentAvatar">
-                                ♚
-                            </div>
+                            <div class="player-avatar" id="opponentAvatar" aria-hidden="true">♚</div>
                             <div class="player-meta">
                                 <span class="player-name" id="opponentNameDisplay">Opponent</span>
-                                <span class="player-role" id="opponentRoleDisplay">Opponent Pieces</span>
+                                <span class="player-sep" aria-hidden="true">&middot;</span>
+                                <span class="player-role" id="opponentRoleDisplay">Black</span>
                             </div>
                         </div>
-                        <span class="badge badge-sky" id="opponentStatusBadge">
-                            <span class="pulse-dot"></span>
-                            Waiting...
-                        </span>
+                        <div class="opponent-strip-right">
+                            <span class="badge badge-sky" id="opponentStatusBadge"><span class="pulse-dot"></span> Waiting...</span>
+                            <div class="chess-clock clock-pill" id="opponentClock" aria-label="Opponent clock">
+                                <span class="clock-time" id="opponentClockDisplay">10:00</span>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Chessboard Container -->
                     <div class="board-container-wrapper">
                         <div id="myBoard"></div>
                     </div>
 
-                    <!-- You Bar -->
                     <div class="player-strip player-bottom" id="playerStrip">
                         <div class="player-info">
-                            <div class="player-avatar" id="playerAvatar">
-                                ♔
-                            </div>
+                            <div class="player-avatar" id="playerAvatar" aria-hidden="true">♔</div>
                             <div class="player-meta">
                                 <span class="player-name" id="playerNameDisplay">You</span>
-                                <span class="player-role" id="playerRoleDisplay">Your Pieces</span>
+                                <span class="player-sep" aria-hidden="true">&middot;</span>
+                                <span class="player-role" id="playerRoleDisplay">White</span>
                             </div>
                         </div>
                         <span class="badge badge-white" id="turnIndicatorBadge">Ready</span>
                     </div>
                 </div>
 
-                <!-- Right: Game Dashboard & Sidebar -->
+                <!-- Right: Turn Status & Stacked Controls -->
                 <aside class="game-sidebar">
-                    <!-- Match Info Card -->
-                    <div class="sidebar-card match-info-card" id="matchInfoCard">
-                        <div class="match-info-row">
-                            <button type="button" class="btn btn-soft" id="copyRoomBtn" title="Copy room invite link">
-                                <span>🔗</span>
-                                <span id="roomCodeDisplay">Room Code</span>
-                            </button>
-
-                            <span class="badge badge-sky" id="perspectiveBadge">
-                                Loading...
-                            </span>
-                        </div>
-                        <div class="match-player-row">
-                            <span class="match-player-label">Playing as</span>
-                            <span class="match-player-name" id="sidebarPlayerName">Player</span>
-                        </div>
-                    </div>
-
-                    <!-- Status Card -->
                     <div class="sidebar-card status-card">
                         <div class="status-header">
-                            <span>Game Status</span>
-                            <span class="badge badge-live" id="liveBadge">
-                                <span class="pulse-dot"></span>
-                                Match Live
-                            </span>
+                            <span id="moveCounterLabel">MOVE 1</span>
+                            <span class="badge badge-live" id="liveBadge"><span class="pulse-dot"></span> Match Live</span>
                         </div>
                         <!-- Required #status element -->
                         <div id="status"></div>
 
-                        <!-- Share Invite Box (Visible before black joins) -->
                         <div class="share-box" id="inviteBox">
-                            <div class="share-box-title">
-                                <span>📤</span>
-                                <span>Invite Friend to Play</span>
-                            </div>
+                            <div class="share-box-title">Invite a friend</div>
                             <div class="share-input-row">
-                                <input type="text" class="share-link-input" id="shareLinkInput" readonly />
-                                <button type="button" class="btn btn-primary" id="copyShareLinkBtn" style="padding: 8px 14px; font-size: 0.85rem;">
-                                    Copy Link
-                                </button>
+                                <input type="text" class="share-link-input" id="shareLinkInput" readonly aria-label="Invite link" />
+                                <button type="button" class="btn btn-primary" id="copyShareLinkBtn">Copy</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Move History Card -->
-                    <div class="sidebar-card moves-card">
-                        <div class="moves-header">
-                            <h3>Move History</h3>
-                            <button type="button" class="btn-soft" id="copyPgnBtn" title="Copy PGN notation to clipboard">
-                                📋 Copy PGN
-                            </button>
+                    <div class="sidebar-clock-card chess-clock" id="playerClock" aria-label="Your clock">
+                        <div class="sidebar-clock-meta">
+                            <span class="sidebar-clock-player" id="playerClockName">You</span>
+                            <span class="sidebar-clock-sep" aria-hidden="true">&middot;</span>
+                            <span class="sidebar-clock-color" id="playerClockColor">White</span>
                         </div>
-                        <!-- Formatted Moves List -->
-                        <div class="moves-list" id="formattedMovesList">
-                            <div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 12px 0;" id="emptyMovesText">
-                                Game not started yet
-                            </div>
-                        </div>
-                        <!-- Required #pgn element (kept for tests & script compatibility) -->
-                        <div id="pgn"></div>
+                        <span class="clock-time" id="playerClockDisplay">10:00</span>
                     </div>
 
-                    <!-- Match Action Controls -->
-                    <div class="sidebar-card" style="padding: 16px;">
-                        <div class="sidebar-actions">
-                            <button type="button" class="btn btn-secondary" id="flipBoardBtn">
-                                🔄 Flip Board
-                            </button>
-                            <a href="/" class="btn btn-secondary" id="exitGameBtn">
-                                🏠 Lobby
-                            </a>
-                        </div>
-                        <div class="guidance-toggle-row" id="guidanceToggleRow">
-                            <span class="guidance-toggle-label">Move Hints</span>
+                    <div class="sidebar-controls">
+                        <button type="button" class="btn control-btn" id="copyInviteActionBtn" title="Copy room invite link">
+                            Copy invite link
+                        </button>
+                        <button type="button" class="btn control-btn" id="flipBoardBtn">
+                            Flip board
+                        </button>
+                        <div class="guidance-control-box" id="guidanceToggleRow">
+                            <span class="guidance-toggle-label">Hints:</span>
                             <div class="guidance-toggle-group" role="group" aria-label="Move indicator style">
-                                <button type="button" class="guidance-option active" id="guidanceDotsBtn" data-style="dots">Dots</button>
-                                <button type="button" class="guidance-option" id="guidanceTilesBtn" data-style="tiles">Green Tiles</button>
+                                <button type="button" class="guidance-option active" id="guidanceDotsBtn" data-style="dots">dots</button>
+                                <button type="button" class="guidance-option" id="guidanceTilesBtn" data-style="tiles">tiles</button>
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-footer-links">
+                        <a href="/" class="leave-room-link" id="exitGameBtn">Leave room</a>
+                        <div class="sidebar-meta-quiet" aria-hidden="true">
+                            <span id="perspectiveBadge">Loading...</span>
+                            <span id="sidebarPlayerName">Player</span>
                         </div>
                     </div>
                 </aside>
             </main>
 
-            <!-- Footer -->
-            <footer class="app-footer">
-                DolpBrain Chess &bull; Real-time Playful Chess &bull; Sky Blue & White Theme
-            </footer>
+            {{> footer}}
         </div>
 
         <!-- Game Over Celebration Modal -->
@@ -221,12 +149,8 @@
                 <h2 class="modal-title" id="modalTitle">Game Over</h2>
                 <p class="modal-description" id="modalDescription">Checkmate, White wins.</p>
                 <div class="modal-buttons">
-                    <a href="/" class="btn btn-primary" id="modalPlayAgainBtn">
-                        <span>🎮</span> Play Another Match
-                    </a>
-                    <button type="button" class="btn btn-secondary" id="modalCopyPgnBtn">
-                        <span>📋</span> Copy Game PGN
-                    </button>
+                    <a href="/" class="btn btn-primary" id="modalPlayAgainBtn">Play another match</a>
+                    <button type="button" class="btn btn-secondary" id="modalCopyPgnBtn">Copy game PGN</button>
                 </div>
             </div>
         </div>
@@ -238,9 +162,7 @@
                 <h2 class="modal-title" id="roomErrorTitle">Room Unavailable</h2>
                 <p class="modal-description" id="roomErrorDescription">This match has ended or is no longer available.</p>
                 <div class="modal-buttons">
-                    <a href="/" class="btn btn-primary" id="roomErrorLobbyBtn">
-                        <span>🏠</span> Return to Lobby
-                    </a>
+                    <a href="/" class="btn btn-primary" id="roomErrorLobbyBtn">Return to lobby</a>
                 </div>
             </div>
         </div>

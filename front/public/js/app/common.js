@@ -66,10 +66,10 @@ function clearSavedGameSession() {
     catch { }
 }
 const THEME_KEY = 'dolpbrain.theme';
-const DEFAULT_THEME = 'sky-blue-white';
+const DEFAULT_THEME = 'lime-black';
 const THEME_LABELS = {
-    'sky-blue-white': 'Sky Blue & White',
-    'black-brown-white': 'Black, Brown & White',
+    'lime-black': 'Lime & Black',
+    'black-brown-white': 'Walnut',
 };
 function getUsername() { var _a; return (_a = safeGet(NAME_KEY)) !== null && _a !== void 0 ? _a : ''; }
 function setUsername(name) { safeSet(NAME_KEY, name.trim().slice(0, 32)); }

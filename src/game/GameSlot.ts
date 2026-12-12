@@ -22,6 +22,39 @@ export interface GameOverInfo {
   termination: Termination;
 }
 
+export type TimeControlId = 'rapid_10' | 'rapid_15' | 'blitz_5';
+
+export interface TimeControlConfig {
+  id: TimeControlId;
+  mode: 'Rapid' | 'Blitz';
+  label: string;
+  initialMs: number;
+  incrementMs: number;
+}
+
+export const TIME_CONTROLS: Record<TimeControlId, TimeControlConfig> = {
+  rapid_10: { id: 'rapid_10', mode: 'Rapid', label: '10 min', initialMs: 10 * 60_000, incrementMs: 0 },
+  rapid_15: { id: 'rapid_15', mode: 'Rapid', label: '15 min', initialMs: 15 * 60_000, incrementMs: 0 },
+  blitz_5: { id: 'blitz_5', mode: 'Blitz', label: '5 min', initialMs: 5 * 60_000, incrementMs: 0 },
+};
+
+/** Normalizes user-supplied or missing time control values to Rapid 10|0. */
+export function normalizeTimeControl(input: unknown): TimeControlConfig {
+  if (typeof input === 'string' && input in TIME_CONTROLS) {
+    return TIME_CONTROLS[input as TimeControlId];
+  }
+  return TIME_CONTROLS.rapid_10;
+}
+
+export interface ClockSnapshot {
+  timeControl: TimeControlConfig;
+  whiteRemainingMs: number;
+  blackRemainingMs: number;
+  activeColor: Color | null;
+  running: boolean;
+  serverNowMs: number;
+}
+
 export interface GameSyncState {
   gameId: string;
   code: string;
@@ -34,6 +67,7 @@ export interface GameSyncState {
   blackUsername?: string;
   whiteConnected: boolean;
   blackConnected: boolean;
+  clock: ClockSnapshot;
 }
 
 interface Slot {
@@ -42,6 +76,12 @@ interface Slot {
   chess: Chess;
   white: PlayerSeat;
   black?: PlayerSeat;
+  timeControl: TimeControlConfig;
+  whiteRemainingMs: number;
+  blackRemainingMs: number;
+  activeClockColor: Color | null;
+  clockLastStartedAt: number | null;
+  timeoutTimer?: ReturnType<typeof setTimeout>;
   lastMoveAt: number;
   ended: boolean;
   /** Serialises DB writes so plies are always inserted in order. */
@@ -59,8 +99,8 @@ export type JoinOutcome =
   | { ok: false; error: 'codeInUse' | 'invalidCode' | 'invalidUser' | 'roomExpired' };
 
 export type MoveOutcome =
-  | { ok: true; move: MoveInput; over?: GameOverInfo }
-  | { ok: false; reason: 'noGame' | 'notStarted' | 'gameOver' | 'notYourTurn' | 'illegal'; fen?: string };
+  | { ok: true; move: MoveInput; over?: GameOverInfo; clock: ClockSnapshot }
+  | { ok: false; reason: 'noGame' | 'notStarted' | 'gameOver' | 'notYourTurn' | 'illegal'; fen?: string; over?: GameOverInfo; clock?: ClockSnapshot };
 
 /**
  * GameSlot (see architecture diagram): owns the two-player slot for each invite code.
@@ -81,6 +121,7 @@ export class GameSlotManager {
   private recentlyEnded = new Map<string, EndedSlotMeta>();
   private endedGameIds = new Set<string>();
   private onDisconnectTimeout?: (code: string, over?: GameOverInfo) => void;
+  private onClockTimeout?: (code: string, payload: { over: GameOverInfo; clock: ClockSnapshot }) => void;
 
   constructor(
     private users: UserRepo | InMemoryUserRepo,
@@ -94,10 +135,15 @@ export class GameSlotManager {
     this.onDisconnectTimeout = handler;
   }
 
+  /** Registers callback invoked when an active player's server clock expires. */
+  setClockTimeoutHandler(handler: (code: string, payload: { over: GameOverInfo; clock: ClockSnapshot }) => void): void {
+    this.onClockTimeout = handler;
+  }
+
   /** Seat a player or reconnect an existing seat when returning/refreshing with matching token. */
   async join(
     socket: Socket,
-    data: { code: string; color: Color; token: string; username: string; gameId?: string },
+    data: { code: string; color: Color; token: string; username: string; gameId?: string; timeControl?: string },
   ): Promise<JoinOutcome> {
     const code = String(data.code ?? '').trim().slice(0, 64);
     if (!code) return { ok: false, error: 'invalidCode' };
@@ -157,7 +203,12 @@ export class GameSlotManager {
         existingSlot.black = undefined;
         return { ok: false, error: 'invalidCode' };
       }
-      existingSlot.lastMoveAt = Date.now();
+      const now = Date.now();
+      existingSlot.lastMoveAt = now;
+      // Both seats are now filled and connected: start White's clock authoritatively on the server.
+      existingSlot.activeClockColor = 'w';
+      existingSlot.clockLastStartedAt = now;
+      this.scheduleTimeoutTimer(existingSlot, now);
       this.recentlyEnded.delete(code);
       this.bySocket.set(socket.id, code);
       await socket.join(code);
@@ -166,7 +217,7 @@ export class GameSlotManager {
         role: 'joined',
         started: true,
         color: 'b',
-        state: this.buildSyncState(existingSlot, 'b', 'joined'),
+        state: this.buildSyncState(existingSlot, 'b', 'joined', now),
       };
     }
 
@@ -184,6 +235,9 @@ export class GameSlotManager {
     const chess = new Chess();
     const gameId = await this.games.createWaiting(code, user.id, chess.fen());
     if (!gameId) return { ok: false, error: 'codeInUse' };
+    // Only the room creator can choose the time control; invalid/missing defaults to Rapid 10 min.
+    const timeControl = normalizeTimeControl(data.timeControl);
+    const now = Date.now();
     const slot: Slot = {
       code,
       gameId,
@@ -195,7 +249,12 @@ export class GameSlotManager {
         socketId: socket.id,
         connected: true,
       },
-      lastMoveAt: Date.now(),
+      timeControl,
+      whiteRemainingMs: timeControl.initialMs,
+      blackRemainingMs: timeControl.initialMs,
+      activeClockColor: null,
+      clockLastStartedAt: null,
+      lastMoveAt: now,
       ended: false,
       writeQueue: Promise.resolve(),
     };
@@ -208,7 +267,7 @@ export class GameSlotManager {
       role: 'created',
       started: false,
       color: 'w',
-      state: this.buildSyncState(slot, 'w', 'created'),
+      state: this.buildSyncState(slot, 'w', 'created', now),
     };
   }
 
@@ -247,6 +306,19 @@ export class GameSlotManager {
     return false;
   }
 
+  /** Returns a live server-timestamped clock snapshot for the room a socket belongs to. */
+  getClockSnapshotBySocket(socketId: string): ClockSnapshot | null {
+    const code = this.bySocket.get(socketId);
+    const slot = code ? this.slots.get(code) : undefined;
+    return slot ? this.computeClockSnapshot(slot, Date.now()) : null;
+  }
+
+  /** Returns a live server-timestamped clock snapshot by room code (primarily for tests/diagnostics). */
+  getClockSnapshot(code: string): ClockSnapshot | null {
+    const slot = this.slots.get(code);
+    return slot ? this.computeClockSnapshot(slot, Date.now()) : null;
+  }
+
   applyMove(socketId: string, input: MoveInput): MoveOutcome {
     const code = this.bySocket.get(socketId);
     const slot = code ? this.slots.get(code) : undefined;
@@ -258,15 +330,42 @@ export class GameSlotManager {
     const seat = color === 'w' ? slot.white : slot.black;
     if (seat.socketId !== socketId) return { ok: false, reason: 'notYourTurn', fen: slot.chess.fen() };
 
+    // Before validating the move, settle server elapsed time so a flagged player cannot move past 0ms.
+    const now = Date.now();
+    if (slot.activeClockColor === color && slot.clockLastStartedAt !== null) {
+      const elapsedMs = Math.max(0, now - slot.clockLastStartedAt);
+      const currentRemaining = color === 'w' ? slot.whiteRemainingMs : slot.blackRemainingMs;
+      if (currentRemaining - elapsedMs <= 0) {
+        const over = this.expireClock(slot, color, now);
+        return {
+          ok: false,
+          reason: 'gameOver',
+          fen: slot.chess.fen(),
+          over,
+          clock: this.computeClockSnapshot(slot, now),
+        };
+      }
+    }
+
     const fenBefore = slot.chess.fen();
     let m;
     try {
       m = slot.chess.move({ from: input?.from, to: input?.to, promotion: input?.promotion ?? 'q' });
     } catch {
+      // Illegal moves leave the clock running for the same player without deducting or switching.
       return { ok: false, reason: 'illegal', fen: fenBefore };
     }
 
-    const now = Date.now();
+    // Commit elapsed clock time for the moving player and apply configured increment (0s for current modes).
+    if (slot.activeClockColor === color && slot.clockLastStartedAt !== null) {
+      const elapsedMs = Math.max(0, now - slot.clockLastStartedAt);
+      if (color === 'w') {
+        slot.whiteRemainingMs = Math.max(1, slot.whiteRemainingMs - elapsedMs) + slot.timeControl.incrementMs;
+      } else {
+        slot.blackRemainingMs = Math.max(1, slot.blackRemainingMs - elapsedMs) + slot.timeControl.incrementMs;
+      }
+    }
+
     const thinkTimeMs = Math.max(0, now - slot.lastMoveAt);
     slot.lastMoveAt = now;
     const ply = slot.chess.history().length;
@@ -283,10 +382,21 @@ export class GameSlotManager {
 
     const over = this.detectGameOver(slot.chess);
     if (over) {
+      this.stopClock(slot);
       this.finish(slot, over);
       this.recordRecentlyEnded(slot);
+    } else {
+      // Switch active clock to the player whose turn it now is and arm the server timeout timer.
+      slot.activeClockColor = slot.chess.turn();
+      slot.clockLastStartedAt = now;
+      this.scheduleTimeoutTimer(slot, now);
     }
-    return { ok: true, move: { from: m.from, to: m.to, promotion: m.promotion }, over };
+    return {
+      ok: true,
+      move: { from: m.from, to: m.to, promotion: m.promotion },
+      over,
+      clock: this.computeClockSnapshot(slot, now),
+    };
   }
 
   /**
@@ -383,7 +493,12 @@ export class GameSlotManager {
     };
   }
 
-  private buildSyncState(slot: Slot, color: Color, role: 'created' | 'joined' | 'reconnected'): GameSyncState {
+  private buildSyncState(
+    slot: Slot,
+    color: Color,
+    role: 'created' | 'joined' | 'reconnected',
+    now = Date.now(),
+  ): GameSyncState {
     const moves: MoveInput[] = slot.chess.history({ verbose: true }).map(m => ({
       from: m.from,
       to: m.to,
@@ -401,11 +516,135 @@ export class GameSlotManager {
       blackUsername: slot.black?.username,
       whiteConnected: slot.white.connected,
       blackConnected: slot.black?.connected ?? false,
+      clock: this.computeClockSnapshot(slot, now),
     };
+  }
+
+  /** Computes remaining milliseconds from server timestamps without mutating running state. */
+  private computeClockSnapshot(slot: Slot, now: number): ClockSnapshot {
+    if (!slot.black || slot.ended || !slot.activeClockColor || slot.clockLastStartedAt === null) {
+      return {
+        timeControl: slot.timeControl,
+        whiteRemainingMs: slot.whiteRemainingMs,
+        blackRemainingMs: slot.blackRemainingMs,
+        activeColor: null,
+        running: false,
+        serverNowMs: now,
+      };
+    }
+
+    const elapsedMs = Math.max(0, now - slot.clockLastStartedAt);
+    const whiteRemainingMs =
+      slot.activeClockColor === 'w' ? Math.max(0, slot.whiteRemainingMs - elapsedMs) : slot.whiteRemainingMs;
+    const blackRemainingMs =
+      slot.activeClockColor === 'b' ? Math.max(0, slot.blackRemainingMs - elapsedMs) : slot.blackRemainingMs;
+
+    return {
+      timeControl: slot.timeControl,
+      whiteRemainingMs,
+      blackRemainingMs,
+      activeColor: slot.activeClockColor,
+      running: true,
+      serverNowMs: now,
+    };
+  }
+
+  /** Arms a single timeout timer for whichever side currently has the active clock. */
+  private scheduleTimeoutTimer(slot: Slot, now = Date.now()): void {
+    this.clearClockTimer(slot);
+    if (slot.ended || !slot.black || !slot.activeClockColor || slot.clockLastStartedAt === null) return;
+
+    const activeColor = slot.activeClockColor;
+    const remainingMs = activeColor === 'w' ? slot.whiteRemainingMs : slot.blackRemainingMs;
+    const elapsedMs = Math.max(0, now - slot.clockLastStartedAt);
+    const delayMs = Math.max(1, remainingMs - elapsedMs);
+
+    slot.timeoutTimer = setTimeout(() => {
+      slot.timeoutTimer = undefined;
+      const current = this.slots.get(slot.code);
+      if (!current || current !== slot || current.ended || current.activeClockColor !== activeColor) return;
+      if (current.clockLastStartedAt === null) return;
+
+      const fireNow = Date.now();
+      const totalElapsed = Math.max(0, fireNow - current.clockLastStartedAt);
+      const baseRemaining = activeColor === 'w' ? current.whiteRemainingMs : current.blackRemainingMs;
+      // Guard against early timer wakeups by re-arming if whole milliseconds remain.
+      if (baseRemaining - totalElapsed > 0) {
+        this.scheduleTimeoutTimer(current, fireNow);
+        return;
+      }
+
+      const over = this.expireClock(current, activeColor, fireNow);
+      const clock = this.computeClockSnapshot(current, fireNow);
+      this.onClockTimeout?.(current.code, { over, clock });
+    }, delayMs);
+    slot.timeoutTimer.unref?.();
+  }
+
+  private clearClockTimer(slot: Slot): void {
+    if (slot.timeoutTimer) {
+      clearTimeout(slot.timeoutTimer);
+      slot.timeoutTimer = undefined;
+    }
+  }
+
+  private stopClock(slot: Slot, settleAtMs?: number): void {
+    if (settleAtMs !== undefined && slot.activeClockColor && slot.clockLastStartedAt !== null) {
+      const elapsedMs = Math.max(0, settleAtMs - slot.clockLastStartedAt);
+      if (slot.activeClockColor === 'w') {
+        slot.whiteRemainingMs = Math.max(0, slot.whiteRemainingMs - elapsedMs);
+      } else {
+        slot.blackRemainingMs = Math.max(0, slot.blackRemainingMs - elapsedMs);
+      }
+    }
+    this.clearClockTimer(slot);
+    slot.activeClockColor = null;
+    slot.clockLastStartedAt = null;
+  }
+
+  /**
+   * Resolves a clock expiration according to chess timeout rules:
+   * - Opponent wins by timeout if they retain sufficient mating material.
+   * - Otherwise (e.g. lone King, K+N, or K+B), the game is a draw by insufficient material.
+   */
+  private expireClock(slot: Slot, flaggedColor: Color, now: number): GameOverInfo {
+    if (flaggedColor === 'w') {
+      slot.whiteRemainingMs = 0;
+    } else {
+      slot.blackRemainingMs = 0;
+    }
+    this.clearClockTimer(slot);
+    slot.activeClockColor = null;
+    slot.clockLastStartedAt = null;
+
+    const opponentColor: Color = flaggedColor === 'w' ? 'b' : 'w';
+    const over: GameOverInfo = this.hasSufficientMatingMaterial(slot.chess, opponentColor)
+      ? { result: opponentColor === 'w' ? 'white_win' : 'black_win', termination: 'timeout' }
+      : { result: 'draw', termination: 'insufficient_material' };
+
+    this.finish(slot, over);
+    this.recordRecentlyEnded(slot);
+    return over;
+  }
+
+  private hasSufficientMatingMaterial(chess: Chess, side: Color): boolean {
+    const board = chess.board();
+    let knights = 0;
+    let bishops = 0;
+    for (const row of board) {
+      for (const sq of row) {
+        if (!sq || sq.color !== side) continue;
+        if (sq.type === 'p' || sq.type === 'r' || sq.type === 'q') return true;
+        if (sq.type === 'n') knights++;
+        if (sq.type === 'b') bishops++;
+      }
+    }
+    return knights + bishops >= 2;
   }
 
   private abortDisconnectedMatch(slot: Slot, leftColor: Color): GameOverInfo | undefined {
     this.clearSeatTimers(slot);
+    this.stopClock(slot, Date.now());
     let over: GameOverInfo | undefined;
     if (!slot.black) {
       slot.ended = true;
@@ -432,6 +671,7 @@ export class GameSlotManager {
   }
 
   private clearSeatTimers(slot: Slot): void {
+    this.clearClockTimer(slot);
     if (slot.white.disconnectTimer) {
       clearTimeout(slot.white.disconnectTimer);
       slot.white.disconnectTimer = undefined;

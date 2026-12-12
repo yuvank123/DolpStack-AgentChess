@@ -149,3 +149,246 @@ describe('GameSlotManager reconnection & finished-match protection', () => {
     expect(lateRejoin).toEqual({ ok: false, error: 'roomExpired' });
   });
 });
+
+describe('GameSlotManager authoritative chess clocks', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('supports Rapid 10|0, Rapid 15|0, Blitz 5|0, falls back to 10|0, and prevents joiner override', async () => {
+    const slots = createInMemoryManager();
+
+    const rapid10 = await slots.join(mockSocket('s-r10'), {
+      code: 'tc-default',
+      color: 'w',
+      token: 'tok-1',
+      username: 'W1',
+    });
+    expect(rapid10.ok).toBe(true);
+    if (rapid10.ok) {
+      expect(rapid10.state.clock.timeControl.id).toBe('rapid_10');
+      expect(rapid10.state.clock.whiteRemainingMs).toBe(600_000);
+      expect(rapid10.state.clock.blackRemainingMs).toBe(600_000);
+      expect(rapid10.state.clock.running).toBe(false);
+    }
+
+    const rapid15 = await slots.join(mockSocket('s-r15'), {
+      code: 'tc-15',
+      color: 'w',
+      token: 'tok-2',
+      username: 'W2',
+      timeControl: 'rapid_15',
+    });
+    expect(rapid15.ok).toBe(true);
+    if (rapid15.ok) {
+      expect(rapid15.state.clock.timeControl.id).toBe('rapid_15');
+      expect(rapid15.state.clock.whiteRemainingMs).toBe(900_000);
+      expect(rapid15.state.clock.blackRemainingMs).toBe(900_000);
+    }
+
+    const unknownFallback = await slots.join(mockSocket('s-unk'), {
+      code: 'tc-unk',
+      color: 'w',
+      token: 'tok-3',
+      username: 'W3',
+      timeControl: 'bullet_1',
+    });
+    expect(unknownFallback.ok).toBe(true);
+    if (unknownFallback.ok) {
+      expect(unknownFallback.state.clock.timeControl.id).toBe('rapid_10');
+      expect(unknownFallback.state.clock.whiteRemainingMs).toBe(600_000);
+    }
+
+    const blitzWhite = await slots.join(mockSocket('s-bw'), {
+      code: 'tc-blitz',
+      color: 'w',
+      token: 'tok-bw',
+      username: 'BlitzW',
+      timeControl: 'blitz_5',
+    });
+    expect(blitzWhite.ok).toBe(true);
+
+    // Joiner passing another timeControl must still inherit creator's Blitz 5 min room setting
+    const blitzBlack = await slots.join(mockSocket('s-bb'), {
+      code: 'tc-blitz',
+      color: 'b',
+      token: 'tok-bb',
+      username: 'BlitzB',
+      timeControl: 'rapid_15',
+    });
+    expect(blitzBlack.ok).toBe(true);
+    if (blitzBlack.ok) {
+      expect(blitzBlack.state.clock.timeControl.id).toBe('blitz_5');
+      expect(blitzBlack.state.clock.whiteRemainingMs).toBe(300_000);
+      expect(blitzBlack.state.clock.blackRemainingMs).toBe(300_000);
+      expect(blitzBlack.state.clock.running).toBe(true);
+      expect(blitzBlack.state.clock.activeColor).toBe('w');
+    }
+  });
+
+  it('ticks only active clock, switches only on valid moves, and preserves clocks across reconnect', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
+    const slots = createInMemoryManager();
+
+    await slots.join(mockSocket('w1'), {
+      code: 'clk-1',
+      color: 'w',
+      token: 'tok-w',
+      username: 'White',
+      timeControl: 'blitz_5',
+    });
+
+    // Waiting for opponent: clocks do not tick
+    vi.advanceTimersByTime(10_000);
+    expect(slots.getClockSnapshot('clk-1')?.whiteRemainingMs).toBe(300_000);
+    expect(slots.getClockSnapshot('clk-1')?.running).toBe(false);
+
+    await slots.join(mockSocket('b1'), {
+      code: 'clk-1',
+      color: 'b',
+      token: 'tok-b',
+      username: 'Black',
+    });
+
+    vi.advanceTimersByTime(5_000);
+    const beforeIllegal = slots.getClockSnapshot('clk-1');
+    expect(beforeIllegal?.whiteRemainingMs).toBe(295_000);
+    expect(beforeIllegal?.blackRemainingMs).toBe(300_000);
+    expect(beforeIllegal?.activeColor).toBe('w');
+
+    // Illegal move does not switch clocks
+    const illegalRes = slots.applyMove('w1', { from: 'e2', to: 'e5' });
+    expect(illegalRes).toEqual({ ok: false, reason: 'illegal', fen: expect.any(String) });
+    expect(slots.getClockSnapshot('clk-1')?.activeColor).toBe('w');
+
+    // Valid move commits White's elapsed time and starts Black's clock
+    const validWhite = slots.applyMove('w1', { from: 'e2', to: 'e4' });
+    expect(validWhite.ok).toBe(true);
+    if (validWhite.ok) {
+      expect(validWhite.clock.whiteRemainingMs).toBe(295_000);
+      expect(validWhite.clock.blackRemainingMs).toBe(300_000);
+      expect(validWhite.clock.activeColor).toBe('b');
+      expect(validWhite.clock.running).toBe(true);
+    }
+
+    // Duplicate/out-of-turn White emit cannot modify clocks
+    const dupWhite = slots.applyMove('w1', { from: 'd2', to: 'd4' });
+    expect(dupWhite.ok).toBe(false);
+    expect(slots.getClockSnapshot('clk-1')?.activeColor).toBe('b');
+
+    // Black disconnects briefly (browser refresh) -> clock keeps running and does NOT reset
+    vi.advanceTimersByTime(3_000);
+    slots.handleDisconnect('b1');
+    vi.advanceTimersByTime(2_000);
+
+    const blackReconnect = await slots.join(mockSocket('b2'), {
+      code: 'clk-1',
+      color: 'b',
+      token: 'tok-b',
+      username: 'Black',
+    });
+    expect(blackReconnect.ok).toBe(true);
+    if (blackReconnect.ok) {
+      expect(blackReconnect.role).toBe('reconnected');
+      expect(blackReconnect.state.clock.whiteRemainingMs).toBe(295_000);
+      expect(blackReconnect.state.clock.blackRemainingMs).toBe(295_000);
+      expect(blackReconnect.state.clock.activeColor).toBe('b');
+      expect(blackReconnect.state.clock.running).toBe(true);
+    }
+  });
+
+  it('ends match on timeout win and freezes clocks', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
+    const clockTimeoutSpy = vi.fn();
+    const slots = createInMemoryManager();
+    slots.setClockTimeoutHandler(clockTimeoutSpy);
+
+    await slots.join(mockSocket('tw1'), {
+      code: 'clk-timeout',
+      color: 'w',
+      token: 'tok-tw',
+      username: 'White',
+      timeControl: 'blitz_5',
+    });
+    await slots.join(mockSocket('tb1'), {
+      code: 'clk-timeout',
+      color: 'b',
+      token: 'tok-tb',
+      username: 'Black',
+    });
+
+    vi.advanceTimersByTime(300_000);
+
+    expect(clockTimeoutSpy).toHaveBeenCalledTimes(1);
+    const [roomCode, payload] = clockTimeoutSpy.mock.calls[0]!;
+    expect(roomCode).toBe('clk-timeout');
+    expect(payload.over).toEqual({ result: 'black_win', termination: 'timeout' });
+    expect(payload.clock.whiteRemainingMs).toBe(0);
+    expect(payload.clock.blackRemainingMs).toBe(300_000);
+    expect(payload.clock.running).toBe(false);
+
+    // No further moves allowed after timeout
+    const afterTimeoutMove = slots.applyMove('tw1', { from: 'e2', to: 'e4' });
+    expect(afterTimeoutMove.ok).toBe(false);
+    expect(afterTimeoutMove).toEqual({ ok: false, reason: 'gameOver', fen: expect.any(String) });
+  });
+
+  it('awards draw by insufficient_material when opponent on timeout lacks mating material', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
+    const clockTimeoutSpy = vi.fn();
+    const slots = createInMemoryManager();
+    slots.setClockTimeoutHandler(clockTimeoutSpy);
+
+    await slots.join(mockSocket('iw1'), {
+      code: 'clk-insuff',
+      color: 'w',
+      token: 'tok-iw',
+      username: 'White',
+      timeControl: 'blitz_5',
+    });
+    await slots.join(mockSocket('ib1'), {
+      code: 'clk-insuff',
+      color: 'b',
+      token: 'tok-ib',
+      username: 'Black',
+    });
+
+    // Legal move sequence capturing all Black pieces so Black ends with only its King while White's clock runs
+    const sequence: Array<['iw1' | 'ib1', string, string]> = [
+      ['iw1', 'e2', 'e4'], ['ib1', 'e7', 'e5'],
+      ['iw1', 'd1', 'h5'], ['ib1', 'd7', 'd5'],
+      ['iw1', 'h5', 'e5'], ['ib1', 'f8', 'e7'],
+      ['iw1', 'e5', 'g7'], ['ib1', 'e7', 'f6'],
+      ['iw1', 'g7', 'h8'], ['ib1', 'f6', 'h4'],
+      ['iw1', 'h8', 'g8'], ['ib1', 'e8', 'd7'],
+      ['iw1', 'g8', 'd8'], ['ib1', 'd7', 'c6'],
+      ['iw1', 'd8', 'c8'], ['ib1', 'a7', 'a6'],
+      ['iw1', 'c8', 'b8'], ['ib1', 'a8', 'a7'],
+      ['iw1', 'b8', 'a7'], ['ib1', 'c6', 'd6'],
+      ['iw1', 'a7', 'a6'], ['ib1', 'c7', 'c6'],
+      ['iw1', 'a6', 'b7'], ['ib1', 'h4', 'd8'],
+      ['iw1', 'b7', 'c6'], ['ib1', 'd6', 'e5'],
+      ['iw1', 'c6', 'd5'], ['ib1', 'e5', 'f6'],
+      ['iw1', 'd5', 'd8'], ['ib1', 'f6', 'e6'],
+      ['iw1', 'd8', 'f8'], ['ib1', 'h7', 'h6'],
+      ['iw1', 'f8', 'f7'], ['ib1', 'e6', 'd6'],
+      ['iw1', 'f7', 'g7'], ['ib1', 'd6', 'e6'],
+      ['iw1', 'g7', 'h6'], ['ib1', 'e6', 'd7'],
+    ];
+
+    for (const [sock, from, to] of sequence) {
+      const res = slots.applyMove(sock, { from, to });
+      expect(res.ok).toBe(true);
+    }
+
+    // White's turn with full White material vs lone Black King; White flags -> draw
+    vi.advanceTimersByTime(300_000);
+    expect(clockTimeoutSpy).toHaveBeenCalledTimes(1);
+    const [, payload] = clockTimeoutSpy.mock.calls[0]!;
+    expect(payload.over).toEqual({ result: 'draw', termination: 'insufficient_material' });
+    expect(payload.clock.running).toBe(false);
+  });
+});

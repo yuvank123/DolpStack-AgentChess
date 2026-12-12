@@ -61,12 +61,12 @@ function clearSavedGameSession(): void {
   try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
 }
 
-type AppTheme = 'sky-blue-white' | 'black-brown-white';
+type AppTheme = 'lime-black' | 'black-brown-white';
 const THEME_KEY = 'dolpbrain.theme';
-const DEFAULT_THEME: AppTheme = 'sky-blue-white';
+const DEFAULT_THEME: AppTheme = 'lime-black';
 const THEME_LABELS: Record<AppTheme, string> = {
-  'sky-blue-white': 'Sky Blue & White',
-  'black-brown-white': 'Black, Brown & White',
+  'lime-black': 'Lime & Black',
+  'black-brown-white': 'Walnut',
 };
 
 function getUsername(): string { return safeGet(NAME_KEY) ?? ''; }
