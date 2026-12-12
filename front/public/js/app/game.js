@@ -1,6 +1,6 @@
 "use strict";
 (function () {
-    var _a;
+    var _a, _b;
     const playerColor = document.body.dataset.color === 'black' ? 'black' : 'white';
     const isWhite = playerColor === 'white';
     const code = (_a = new URLSearchParams(window.location.search).get('code')) !== null && _a !== void 0 ? _a : '';
@@ -150,8 +150,8 @@
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
         const colors = getTheme() === 'black-brown-white'
-            ? ['#a8794e', '#c9986b', '#795438', '#e8dcc8', '#f5f5f5', '#8c5e37']
-            : ['#38bdf8', '#0ea5e9', '#0284c7', '#bae6fd', '#ffffff', '#7dd3fc'];
+            ? ['#c9986b', '#d9aa7e', '#795438', '#e8dcc8', '#f1ebe0']
+            : ['#7cb518', '#8fcb22', '#1e3556', '#cbd2c8', '#e9e7e0'];
         const particles = [];
         for (let i = 0; i < 90; i++) {
             particles.push({
@@ -220,23 +220,23 @@
         $temp.remove();
         showToast(successMsg);
     }
-    $('#roomCodeDisplay').text('Room: #' + (code || 'game'));
+    $('#roomCodeDisplay').text(code || 'game');
     const myName = getUsername() || (isWhite ? 'White Player' : 'Black Player');
     $('#playerNameDisplay').text(myName);
     $('#sidebarPlayerName').text(myName);
     if (isWhite) {
         $('#perspectiveBadge').text('♔ Playing White').attr('class', 'badge badge-sky');
         $('#playerAvatar').text('♔').addClass('avatar-white');
-        $('#playerRoleDisplay').text('White Pieces (You)');
+        $('#playerRoleDisplay').text('White');
         $('#opponentAvatar').text('♚').addClass('avatar-black');
-        $('#opponentRoleDisplay').text('Black Pieces');
+        $('#opponentRoleDisplay').text('Black');
     }
     else {
         $('#perspectiveBadge').text('♚ Playing Black').attr('class', 'badge badge-white');
         $('#playerAvatar').text('♚').addClass('avatar-black');
-        $('#playerRoleDisplay').text('Black Pieces (You)');
+        $('#playerRoleDisplay').text('Black');
         $('#opponentAvatar').text('♔').addClass('avatar-white');
-        $('#opponentRoleDisplay').text('White Pieces');
+        $('#opponentRoleDisplay').text('White');
     }
     const joinLink = window.location.origin + '/black?code=' + encodeURIComponent(code);
     $('#shareLinkInput').val(joinLink);
@@ -244,19 +244,22 @@
         const history = game.history();
         const $container = $('#formattedMovesList');
         if (!history || history.length === 0) {
-            $container.html('<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 12px 0;">Game not started yet</div>');
+            $container.html('<div class="moves-empty" id="emptyMovesText">No moves yet</div>');
             return;
         }
         $container.empty();
+        const latestIdx = history.length - 1;
         for (let i = 0; i < history.length; i += 2) {
             const moveNum = Math.floor(i / 2) + 1;
             const whiteMove = history[i] || '';
             const blackMove = history[i + 1] || '';
+            const whiteClass = i === latestIdx ? 'move-cell white-move latest-move' : 'move-cell white-move';
+            const blackClass = i + 1 === latestIdx && blackMove ? 'move-cell black-move latest-move' : 'move-cell black-move';
             const $row = $(`
         <div class="move-row">
-          <span class="move-number">${moveNum}.</span>
-          <span class="move-cell white-move">${whiteMove}</span>
-          <span class="move-cell black-move">${blackMove}</span>
+          <span class="move-number">${moveNum}</span>
+          <span class="${whiteClass}">${whiteMove}</span>
+          <span class="${blackClass}">${blackMove}</span>
         </div>
       `);
             $container.append($row);
@@ -446,6 +449,8 @@
         const isBlackTurn = game.turn() === 'b';
         const moveColor = isBlackTurn ? 'Black' : 'White';
         const isMyTurn = (playerColor === 'white' && !isBlackTurn) || (playerColor === 'black' && isBlackTurn);
+        const currentMoveNum = Math.floor(game.history().length / 2) + 1;
+        $('#moveCounterLabel').text('MOVE ' + currentMoveNum);
         if (endMessage) {
             status = endMessage;
         }
@@ -462,9 +467,9 @@
             status = playerColor === 'white' ? 'Waiting for black to join' : 'Joining...';
         }
         else {
-            status = moveColor + ' to move';
+            status = isMyTurn ? 'Your turn' : moveColor + ' to move';
             if (game.in_check()) {
-                status += ', ' + moveColor + ' is in check';
+                status += ', check';
             }
         }
         $status.text(status);
@@ -531,10 +536,11 @@
         $('#gameOverModal').addClass('open');
     }
     const MAX_DESKTOP_BOARD_SIZE = 640;
-    const MIN_DESKTOP_BOARD_SIZE = 440;
+    const MIN_DESKTOP_BOARD_SIZE = 360;
     const desktopLayoutQuery = window.matchMedia('(min-width: 861px)');
     const appWrapperEl = document.querySelector('.app-wrapper');
     const navHeaderEl = document.querySelector('.game-top-bar, .nav-header');
+    const gameLayoutEl = document.querySelector('.game-layout');
     const boardArenaEl = document.querySelector('.board-arena');
     const opponentStripEl = document.getElementById('opponentStrip');
     const playerStripEl = document.getElementById('playerStrip');
@@ -567,12 +573,21 @@
         const wrapperPadY = wrapperStyle
             ? (parseFloat(wrapperStyle.paddingTop) || 0) + (parseFloat(wrapperStyle.paddingBottom) || 0)
             : 0;
+        const layoutStyle = gameLayoutEl ? window.getComputedStyle(gameLayoutEl) : null;
+        const layoutPadY = layoutStyle
+            ? (parseFloat(layoutStyle.paddingTop) || 0) + (parseFloat(layoutStyle.paddingBottom) || 0)
+            : 0;
+        const arenaStyle = window.getComputedStyle(boardArenaEl);
+        const arenaGap = parseFloat(arenaStyle.rowGap || arenaStyle.gap) || 0;
         const nonBoardHeight = wrapperPadY +
+            layoutPadY +
+            arenaGap * 2 +
             outerVerticalFootprint(navHeaderEl) +
             outerVerticalFootprint(opponentStripEl) +
             outerVerticalFootprint(playerStripEl) +
-            outerVerticalFootprint(appFooterEl, false);
-        const availableHeight = viewportHeight - nonBoardHeight - 2;
+            outerVerticalFootprint(appFooterEl) +
+            4;
+        const availableHeight = viewportHeight - nonBoardHeight;
         const heightConstrainedSize = Math.max(MIN_DESKTOP_BOARD_SIZE, Math.min(availableHeight, MAX_DESKTOP_BOARD_SIZE));
         const nextSize = Math.floor(Math.min(availableWidth, heightConstrainedSize, MAX_DESKTOP_BOARD_SIZE));
         if (nextSize > 0 && nextSize !== appliedDesktopBoardSize) {
@@ -609,6 +624,14 @@
         return squareEl ? squareEl.getAttribute('data-square') : null;
     }
     function getSquareFromPoint(clientX, clientY) {
+        if (typeof document.elementsFromPoint === 'function') {
+            const stack = document.elementsFromPoint(clientX, clientY);
+            for (const el of stack) {
+                const sq = getSquareFromTarget(el);
+                if (sq)
+                    return sq;
+            }
+        }
         const el = document.elementFromPoint(clientX, clientY);
         return getSquareFromTarget(el);
     }
@@ -792,10 +815,13 @@
     let layoutObserver = null;
     if (typeof ResizeObserver !== 'undefined') {
         layoutObserver = new ResizeObserver(scheduleBoardResize);
-        [boardArenaEl, boardEl, navHeaderEl, opponentStripEl, playerStripEl, appFooterEl].forEach((el) => {
+        [gameLayoutEl, boardArenaEl, boardEl, navHeaderEl, opponentStripEl, playerStripEl, appFooterEl].forEach((el) => {
             if (el)
                 layoutObserver === null || layoutObserver === void 0 ? void 0 : layoutObserver.observe(el);
         });
+    }
+    if (document.fonts && typeof ((_b = document.fonts.ready) === null || _b === void 0 ? void 0 : _b.then) === 'function') {
+        document.fonts.ready.then(scheduleBoardResize);
     }
     function cleanupTouchListeners() {
         if (boardEl) {
@@ -1096,7 +1122,7 @@
     $('#guidanceTilesBtn').on('click', () => {
         applyGuidanceStyle('tiles');
     });
-    $('#copyRoomBtn, #copyShareLinkBtn').on('click', () => {
+    $('#copyRoomBtn, #copyShareLinkBtn, #copyInviteActionBtn').on('click', () => {
         copyToClipboard(joinLink, 'Invite link copied to clipboard! 📋');
     });
     $('#copyPgnBtn, #modalCopyPgnBtn').on('click', () => {
