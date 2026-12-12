@@ -22,6 +22,7 @@
         'GlacierKnight',
     ];
     const prefixCodes = ['sky', 'blitz', 'dolp', 'cloud', 'breeze', 'chess'];
+    let selectedTimeControl = 'rapid_10';
     const initialTheme = getTheme();
     applyTheme(initialTheme);
     initThemeDropdowns();
@@ -56,6 +57,18 @@
         $('#codeInput').val(code);
         $('#errorMessage').text('');
     });
+    function normalizeTimeChoice(val) {
+        return val === 'rapid_15' || val === 'blitz_5' ? val : 'rapid_10';
+    }
+    $('#timeControlGroup .time-option').on('click', function () {
+        var _a;
+        const nextChoice = normalizeTimeChoice(String((_a = $(this).attr('data-time-control')) !== null && _a !== void 0 ? _a : ''));
+        selectedTimeControl = nextChoice;
+        $('#timeControlGroup .time-option').each(function () {
+            const isSelected = $(this).attr('data-time-control') === nextChoice;
+            $(this).toggleClass('is-selected', isSelected).attr('aria-pressed', isSelected ? 'true' : 'false');
+        });
+    });
     function go(path) {
         var _a, _b;
         const code = String((_a = $('#codeInput').val()) !== null && _a !== void 0 ? _a : '').trim();
@@ -68,7 +81,10 @@
         setUsername(enteredName || 'Guest');
         getToken();
         clearSavedGameSession();
-        window.location.replace(path + '?code=' + encodeURIComponent(code));
+        const query = path === '/white'
+            ? '?code=' + encodeURIComponent(code) + '&time=' + encodeURIComponent(selectedTimeControl)
+            : '?code=' + encodeURIComponent(code);
+        window.location.replace(path + query);
     }
     $('#createGame').on('click', () => go('/white'));
     $('#joinGame').on('click', () => go('/black'));

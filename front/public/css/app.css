@@ -15,7 +15,11 @@
   --accent-hover: #8fcb22;
   --accent-ink: #070906;
   --accent-ink-line: rgba(7, 9, 6, 0.28);
+  --clock-active-bg: rgba(124, 181, 24, 0.16);
+  --warning: #eab308;
+  --warning-bg: rgba(234, 179, 8, 0.14);
   --danger: #e5484d;
+  --danger-bg: rgba(229, 72, 77, 0.16);
 
   --board-light: #cbd2c8;
   --board-dark: #1e3556;
@@ -51,6 +55,7 @@
   --accent-hover: #d9aa7e;
   --accent-ink: #14100c;
   --accent-ink-line: rgba(20, 16, 12, 0.3);
+  --clock-active-bg: rgba(201, 152, 107, 0.18);
 
   --board-light: #e8dcc8;
   --board-dark: #795438;
@@ -288,7 +293,8 @@ html::-webkit-scrollbar-corner,
 .sound-toggle-btn:active:not(:disabled),
 .room-code-btn:active:not(:disabled),
 .guidance-option:active:not(:disabled),
-.theme-trigger:active:not(:disabled) {
+.theme-trigger:active:not(:disabled),
+.time-option:active:not(:disabled) {
   opacity: 0.86;
 }
 
@@ -298,7 +304,8 @@ html::-webkit-scrollbar-corner,
 .sound-toggle-btn:disabled,
 .room-code-btn:disabled,
 .guidance-option:disabled,
-.theme-trigger:disabled {
+.theme-trigger:disabled,
+.time-option:disabled {
   opacity: 0.48;
   cursor: not-allowed;
   pointer-events: none;
@@ -585,6 +592,60 @@ body:not([data-color]) .input-action-btn:hover {
   color: var(--accent);
 }
 
+body:not([data-color]) .time-control-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+body:not([data-color]) .time-option {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 42px;
+  padding: 5px 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+body:not([data-color]) .time-option:hover {
+  border-color: var(--accent);
+}
+
+body:not([data-color]) .time-option-main {
+  font: 700 0.84rem var(--font-mono);
+  line-height: 1.15;
+}
+
+body:not([data-color]) .time-option-sub {
+  font: 400 0.68rem var(--font-mono);
+  color: var(--muted);
+  line-height: 1.1;
+}
+
+body:not([data-color]) .time-option.is-selected {
+  border-color: var(--accent);
+  background: var(--clock-active-bg);
+}
+
+body:not([data-color]) .time-option.is-selected .time-option-main {
+  color: var(--accent);
+}
+
+body:not([data-color]) .time-option.is-selected .time-option-sub {
+  color: var(--text);
+}
+
 body:not([data-color]) .button-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -787,6 +848,106 @@ body[data-color] .sound-toggle-btn.is-muted {
 
 .board-arena .player-strip .badge-white {
   color: var(--muted);
+}
+
+.opponent-strip-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Chess Clocks */
+.chess-clock {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--muted);
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.clock-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  min-width: 68px;
+  padding: 2px 9px;
+}
+
+.clock-time {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.sidebar-clock-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+}
+
+.sidebar-clock-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.sidebar-clock-player {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.sidebar-clock-sep,
+.sidebar-clock-color {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.sidebar-clock-card .clock-time {
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.chess-clock.clock-active {
+  border-color: var(--accent);
+  background: var(--clock-active-bg);
+  color: var(--text);
+}
+
+.chess-clock.clock-active .clock-time {
+  color: var(--accent);
+}
+
+.chess-clock.clock-warning {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+  color: var(--text);
+}
+
+.chess-clock.clock-warning .clock-time {
+  color: var(--warning);
+}
+
+.chess-clock.clock-critical {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--text);
+}
+
+.chess-clock.clock-critical .clock-time {
+  color: var(--danger);
 }
 
 /* Chessboard */
@@ -1280,6 +1441,14 @@ body[data-color] .app-footer {
     font-size: 1.38rem;
   }
 
+  body[data-color] .sidebar-clock-card {
+    padding: 9px 12px;
+  }
+
+  body[data-color] .sidebar-clock-card .clock-time {
+    font-size: 1.05rem;
+  }
+
   body[data-color] .sidebar-controls {
     gap: 8px;
   }
@@ -1311,16 +1480,16 @@ body[data-color] .app-footer {
   }
 
   body:not([data-color]) .home-hero {
-    gap: clamp(14px, 2.4vh, 24px);
+    gap: clamp(12px, 2vh, 22px);
   }
 
   body:not([data-color]) .hero-title {
-    font-size: clamp(2.8rem, min(6.2vw, 9.2vh), 5.4rem);
+    font-size: clamp(2.6rem, min(6vw, 8.6vh), 5.2rem);
   }
 
   body:not([data-color]) .play-card {
-    padding: clamp(16px, 2.4vh, 24px) clamp(18px, 2.2vw, 24px);
-    gap: clamp(11px, 1.8vh, 16px);
+    padding: clamp(14px, 2vh, 22px) clamp(18px, 2.2vw, 24px);
+    gap: clamp(10px, 1.5vh, 14px);
   }
 
   body:not([data-color]) .hero-board-wrap {
@@ -1584,6 +1753,19 @@ body[data-color] .app-footer {
     font-size: 0.8rem;
   }
 
+  .opponent-strip-right {
+    gap: 6px;
+  }
+
+  .clock-pill {
+    min-width: 60px;
+    padding: 2px 7px;
+  }
+
+  .clock-pill .clock-time {
+    font-size: 0.84rem;
+  }
+
   body[data-color] .moves-card {
     padding: 14px 12px;
     gap: 10px;
@@ -1598,5 +1780,14 @@ body[data-color] .app-footer {
   body:not([data-color]) .input-action-btn {
     padding: 0 10px;
     font-size: 0.72rem;
+  }
+
+  body:not([data-color]) .time-control-group {
+    gap: 6px;
+  }
+
+  body[data-color] #opponentStrip {
+    flex-wrap: wrap;
+    row-gap: 4px;
   }
 }

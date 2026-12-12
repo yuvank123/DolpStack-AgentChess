@@ -4,7 +4,7 @@ export type Color = 'w' | 'b';
 export type GameResult = 'white_win' | 'black_win' | 'draw';
 export type Termination =
   | 'checkmate' | 'stalemate' | 'insufficient_material'
-  | 'threefold_repetition' | 'fifty_move_rule' | 'draw' | 'disconnect';
+  | 'threefold_repetition' | 'fifty_move_rule' | 'draw' | 'disconnect' | 'timeout';
 
 export interface MoveRecord {
   gameId: string;

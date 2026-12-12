@@ -1,9 +1,12 @@
 "use strict";
 (function () {
-    var _a, _b;
+    var _a, _b, _c;
     const playerColor = document.body.dataset.color === 'black' ? 'black' : 'white';
     const isWhite = playerColor === 'white';
     const code = (_a = new URLSearchParams(window.location.search).get('code')) !== null && _a !== void 0 ? _a : '';
+    const requestedTimeParam = (_b = new URLSearchParams(window.location.search).get('time')) !== null && _b !== void 0 ? _b : '';
+    const requestedTimeControl = requestedTimeParam === 'rapid_15' || requestedTimeParam === 'blitz_5' ? requestedTimeParam : 'rapid_10';
+    const initialClockPresetMs = requestedTimeControl === 'rapid_15' ? 15 * 60000 : requestedTimeControl === 'blitz_5' ? 5 * 60000 : 10 * 60000;
     let gameHasStarted = false;
     let gameOver = false;
     let endMessage = '';
@@ -224,6 +227,86 @@
     const myName = getUsername() || (isWhite ? 'White Player' : 'Black Player');
     $('#playerNameDisplay').text(myName);
     $('#sidebarPlayerName').text(myName);
+    $('#playerClockName').text(myName);
+    $('#playerClockColor').text(isWhite ? 'White' : 'Black');
+    const nowMonotonic = () => typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+    let clockWhiteMs = isWhite ? initialClockPresetMs : 10 * 60000;
+    let clockBlackMs = isWhite ? initialClockPresetMs : 10 * 60000;
+    let clockActiveColor = null;
+    let clockRunning = false;
+    let clockAnchorPerfMs = nowMonotonic();
+    let clockTickInterval = null;
+    function formatClockMs(ms) {
+        const clamped = Math.max(0, ms);
+        if (clamped === 0)
+            return '00:00';
+        if (clamped < 10000) {
+            const tenthsTotal = Math.ceil(clamped / 100);
+            const secs = Math.floor(tenthsTotal / 10);
+            const tenth = tenthsTotal % 10;
+            return `0:0${secs}.${tenth}`;
+        }
+        const totalSeconds = Math.ceil(clamped / 1000);
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    function updateClockNode($container, $display, remainingMs, isActive) {
+        const showUrgency = gameHasStarted || gameOver;
+        const isCritical = showUrgency && remainingMs <= 20000;
+        const isWarning = showUrgency && !isCritical && remainingMs <= 60000;
+        $display.text(formatClockMs(remainingMs));
+        $container
+            .toggleClass('clock-active', isActive)
+            .toggleClass('clock-warning', isWarning)
+            .toggleClass('clock-critical', isCritical);
+    }
+    function renderClocks() {
+        const elapsed = clockRunning && clockActiveColor ? Math.max(0, nowMonotonic() - clockAnchorPerfMs) : 0;
+        const whiteMs = clockRunning && clockActiveColor === 'w' ? Math.max(0, clockWhiteMs - elapsed) : clockWhiteMs;
+        const blackMs = clockRunning && clockActiveColor === 'b' ? Math.max(0, clockBlackMs - elapsed) : clockBlackMs;
+        const myMs = isWhite ? whiteMs : blackMs;
+        const oppMs = isWhite ? blackMs : whiteMs;
+        const myColorCode = isWhite ? 'w' : 'b';
+        const oppColorCode = isWhite ? 'b' : 'w';
+        updateClockNode($('#playerClock'), $('#playerClockDisplay'), myMs, clockRunning && clockActiveColor === myColorCode);
+        updateClockNode($('#opponentClock'), $('#opponentClockDisplay'), oppMs, clockRunning && clockActiveColor === oppColorCode);
+    }
+    function stopClockTicker() {
+        if (clockTickInterval !== null) {
+            window.clearInterval(clockTickInterval);
+            clockTickInterval = null;
+        }
+    }
+    function freezeClocks() {
+        if (clockRunning && clockActiveColor) {
+            const elapsed = Math.max(0, nowMonotonic() - clockAnchorPerfMs);
+            if (clockActiveColor === 'w')
+                clockWhiteMs = Math.max(0, clockWhiteMs - elapsed);
+            else
+                clockBlackMs = Math.max(0, clockBlackMs - elapsed);
+        }
+        clockRunning = false;
+        clockActiveColor = null;
+        stopClockTicker();
+        renderClocks();
+    }
+    function applyServerClock(clock) {
+        if (!clock)
+            return;
+        clockWhiteMs = Math.max(0, Number(clock.whiteRemainingMs) || 0);
+        clockBlackMs = Math.max(0, Number(clock.blackRemainingMs) || 0);
+        clockAnchorPerfMs = nowMonotonic();
+        const shouldRun = Boolean(clock.running && clock.activeColor && !gameOver && !isIntentionalLeave);
+        clockActiveColor = shouldRun ? clock.activeColor : null;
+        clockRunning = shouldRun;
+        stopClockTicker();
+        if (clockRunning) {
+            clockTickInterval = window.setInterval(renderClocks, 100);
+        }
+        renderClocks();
+    }
+    renderClocks();
     if (isWhite) {
         $('#perspectiveBadge').text('♔ Playing White').attr('class', 'badge badge-sky');
         $('#playerAvatar').text('♔').addClass('avatar-white');
@@ -507,6 +590,7 @@
         const winner = over.result === 'white_win' ? 'White' : over.result === 'black_win' ? 'Black' : '';
         switch (over.termination) {
             case 'checkmate': return 'Checkmate, ' + winner + ' wins.';
+            case 'timeout': return winner ? 'Time out, ' + winner + ' wins.' : 'Game over, draw.';
             case 'disconnect': return 'Opponent disconnected, ' + winner + ' wins.';
             case 'stalemate': return 'Game over, stalemate.';
             case 'insufficient_material': return 'Game over, draw (insufficient material).';
@@ -820,7 +904,7 @@
                 layoutObserver === null || layoutObserver === void 0 ? void 0 : layoutObserver.observe(el);
         });
     }
-    if (document.fonts && typeof ((_b = document.fonts.ready) === null || _b === void 0 ? void 0 : _b.then) === 'function') {
+    if (document.fonts && typeof ((_c = document.fonts.ready) === null || _c === void 0 ? void 0 : _c.then) === 'function') {
         document.fonts.ready.then(scheduleBoardResize);
     }
     function cleanupTouchListeners() {
@@ -837,6 +921,8 @@
         window.removeEventListener('touchcancel', onTouchCancel);
         window.removeEventListener('resize', scheduleBoardResize);
         window.removeEventListener('orientationchange', scheduleBoardResize);
+        document.removeEventListener('visibilitychange', renderClocks);
+        stopClockTicker();
         if (layoutObserver) {
             layoutObserver.disconnect();
             layoutObserver = null;
@@ -853,6 +939,7 @@
     updateStatus();
     window.addEventListener('resize', scheduleBoardResize);
     window.addEventListener('orientationchange', scheduleBoardResize);
+    document.addEventListener('visibilitychange', renderClocks);
     function showRoomErrorModal(errCode) {
         var _a;
         const messages = {
@@ -931,6 +1018,7 @@
             token: getToken(),
             username: getUsername(),
             gameId: expectedGameId,
+            timeControl: isWhite ? requestedTimeControl : undefined,
         });
     }
     function performIntentionalLeave() {
@@ -938,6 +1026,7 @@
             return;
         isIntentionalLeave = true;
         gameOver = true;
+        freezeClocks();
         clearSelection();
         clearSavedGameSession();
         let navigated = false;
@@ -988,6 +1077,7 @@
                 ? state.moves[state.moves.length - 1]
                 : undefined;
             highlightLastMove(prevMove);
+            applyServerClock(state.clock);
             updateStatus();
             showToast('Reconnected to match 🔄');
             return;
@@ -997,8 +1087,11 @@
             if (gameHasStarted) {
                 $('#inviteBox').hide();
             }
+            applyServerClock(state.clock);
             updateStatus();
+            return;
         }
+        applyServerClock(state.clock);
     });
     socket.on('newMove', (move) => {
         clearSelection();
@@ -1027,7 +1120,13 @@
             gameOver = true;
             clearSavedGameSession();
         }
+        if (data && data.clock) {
+            applyServerClock(data.clock);
+        }
         updateStatus();
+    });
+    socket.on('clockSync', (clock) => {
+        applyServerClock(clock);
     });
     socket.on('startGame', (info) => {
         gameHasStarted = true;
@@ -1036,6 +1135,8 @@
             const oppName = playerColor === 'white' ? info.blackUsername : info.whiteUsername;
             if (oppName)
                 $('#opponentNameDisplay').text(oppName);
+            if (info.clock)
+                applyServerClock(info.clock);
         }
         $('#inviteBox').slideUp();
         showToast('Match Started! Best of luck! ♟️');
@@ -1053,6 +1154,7 @@
     });
     socket.on('gameOver', (over) => {
         gameOver = true;
+        freezeClocks();
         clearSelection();
         clearSavedGameSession();
         endMessage = describe(over);
@@ -1061,6 +1163,7 @@
     });
     socket.on('gameOverDisconnect', () => {
         gameOver = true;
+        freezeClocks();
         clearSelection();
         clearSavedGameSession();
         updateStatus();

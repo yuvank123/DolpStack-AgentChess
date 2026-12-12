@@ -22,6 +22,8 @@
   ];
 
   const prefixCodes = ['sky', 'blitz', 'dolp', 'cloud', 'breeze', 'chess'];
+  type TimeControlId = 'rapid_10' | 'rapid_15' | 'blitz_5';
+  let selectedTimeControl: TimeControlId = 'rapid_10';
 
   const initialTheme = getTheme();
   applyTheme(initialTheme);
@@ -67,6 +69,19 @@
     $('#errorMessage').text('');
   });
 
+  function normalizeTimeChoice(val: string | undefined): TimeControlId {
+    return val === 'rapid_15' || val === 'blitz_5' ? val : 'rapid_10';
+  }
+
+  $('#timeControlGroup .time-option').on('click', function (this: HTMLElement) {
+    const nextChoice = normalizeTimeChoice(String($(this).attr('data-time-control') ?? ''));
+    selectedTimeControl = nextChoice;
+    $('#timeControlGroup .time-option').each(function (this: HTMLElement) {
+      const isSelected = $(this).attr('data-time-control') === nextChoice;
+      $(this).toggleClass('is-selected', isSelected).attr('aria-pressed', isSelected ? 'true' : 'false');
+    });
+  });
+
   function go(path: string) {
     const code = String($('#codeInput').val() ?? '').trim();
     if (!code) {
@@ -79,7 +94,10 @@
     // Ensure guest token cookie is synced before navigating and clear prior tab room session.
     getToken();
     clearSavedGameSession();
-    window.location.replace(path + '?code=' + encodeURIComponent(code));
+    const query = path === '/white'
+      ? '?code=' + encodeURIComponent(code) + '&time=' + encodeURIComponent(selectedTimeControl)
+      : '?code=' + encodeURIComponent(code);
+    window.location.replace(path + query);
   }
 
   $('#createGame').on('click', () => go('/white'));

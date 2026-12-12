@@ -60,7 +60,12 @@
                                 <span class="player-role" id="opponentRoleDisplay">Black</span>
                             </div>
                         </div>
-                        <span class="badge badge-sky" id="opponentStatusBadge"><span class="pulse-dot"></span> Waiting...</span>
+                        <div class="opponent-strip-right">
+                            <span class="badge badge-sky" id="opponentStatusBadge"><span class="pulse-dot"></span> Waiting...</span>
+                            <div class="chess-clock clock-pill" id="opponentClock" aria-label="Opponent clock">
+                                <span class="clock-time" id="opponentClockDisplay">10:00</span>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="board-container-wrapper">
@@ -97,6 +102,15 @@
                                 <button type="button" class="btn btn-primary" id="copyShareLinkBtn">Copy</button>
                             </div>
                         </div>
+                    </div>
+
+                    <div class="sidebar-clock-card chess-clock" id="playerClock" aria-label="Your clock">
+                        <div class="sidebar-clock-meta">
+                            <span class="sidebar-clock-player" id="playerClockName">You</span>
+                            <span class="sidebar-clock-sep" aria-hidden="true">&middot;</span>
+                            <span class="sidebar-clock-color" id="playerClockColor">White</span>
+                        </div>
+                        <span class="clock-time" id="playerClockDisplay">10:00</span>
                     </div>
 
                     <div class="sidebar-controls">

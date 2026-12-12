@@ -40,6 +40,26 @@
                             </div>
                         </div>
 
+                        <div class="form-row">
+                            <div class="form-label-col">
+                                <span class="form-label" id="timeControlLabel">Time</span>
+                            </div>
+                            <div class="time-control-group" id="timeControlGroup" role="group" aria-labelledby="timeControlLabel">
+                                <button type="button" class="time-option is-selected" data-time-control="rapid_10" aria-pressed="true" title="Rapid: 10 minutes + 0s increment">
+                                    <span class="time-option-main">10 min</span>
+                                    <span class="time-option-sub">Rapid</span>
+                                </button>
+                                <button type="button" class="time-option" data-time-control="rapid_15" aria-pressed="false" title="Rapid: 15 minutes + 0s increment">
+                                    <span class="time-option-main">15 min</span>
+                                    <span class="time-option-sub">Rapid</span>
+                                </button>
+                                <button type="button" class="time-option" data-time-control="blitz_5" aria-pressed="false" title="Blitz: 5 minutes + 0s increment">
+                                    <span class="time-option-main">5 min</span>
+                                    <span class="time-option-sub">Blitz</span>
+                                </button>
+                            </div>
+                        </div>
+
                         <div class="button-grid">
                             <button id="createGame" class="btn btn-primary" title="Create room and play with White pieces">Create as White</button>
                             <button id="joinGame" class="btn btn-secondary" title="Join existing room and play with Black pieces">Join as Black</button>
