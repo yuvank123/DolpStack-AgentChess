@@ -4,7 +4,9 @@ exports/
 .env
 *.log
 .DS_Store
-secrets/
+
+# Google Cloud service account credentials
+/secrets/
 
 # Local phase investigation and testing reports
 PHASE_*.md
